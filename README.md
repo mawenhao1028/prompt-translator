@@ -1,10 +1,75 @@
+# Prompt Translator
+
+[English](#english) | [中文](#中文)
+
+<a id="english"></a>
+
+An open-source Codex Skill that compiles plain, vague, or overly modest requests into **short, high-leverage AI prompts** before execution.
+
+> **Credits & Attribution**  
+> This skill is built directly from the prompting philosophy and practical techniques shared by **[@poteto](https://x.com/poteto) (Lauren / 土豆姐)**—including ambitious root-cause goals, plain-language restate gates, `/reframe`, `/sharpen`, the 4-element `pstack` prompt format, prototyping-as-planning, and treating your codebase (not long prose rules) as memory.  
+> This repository turns those ideas into a reusable Codex Skill. **Issues, suggestions, Forks, and Pull Requests are warmly welcome!**
+
+## What Problem It Solves
+
+When we talk to AI casually ("just make a quick fix", "check if this looks okay", "write it in more detail"), AI often responds with fragile band-aid patches or bloated, shallow answers.
+
+`prompt-translator` acts as a lightweight pre-compiler for your words: before answering or editing, it upgrades your plain request into a crisp, high-leverage prompt and shows a short `Plain Words -> Precise Terms` mapping so you build sharper prompting vocabulary over time.
+
+## Core Mechanisms (6 Weapons + 4 Hard Elements)
+
+For each input, the skill selects only the **1–3 highest-leverage techniques**—keeping prompts short without micromanaging intermediate steps—and converges on the 4-element `pstack` contract (**Clear Goal / Pass-Fail Acceptance Criteria / Runtime Verification Evidence / Scope Boundaries**):
+
+1. **Ambitious Goals & No Band-Aids**: Replace "minimal/quick fix" framing with root-cause elimination, 10–100x speedups, cutting half the code without breaking behavior, turning fixed bugs into property-based tests, and proving or finding counterexamples for implicit invariants. Repeated mistakes should be promoted into strong types, lint rules, or CI checks.
+2. **Plain-Language Restate Gate**: For multi-step, ambiguous, or risky requests, require the AI to restate your goal, root problem, and workflow in plain language and pause for confirmation before acting.
+3. **`/reframe` & Guided Interview**: When you lack the right domain vocabulary, ask for 8–12 expert terms and adjacent-domain techniques first, or have the AI interview you one question at a time with concrete examples.
+4. **`/sharpen` 4-Step Deepening**: Make the task deeper rather than wider by asking what top domain experts would do that you didn't ask, which raw primary sources to inspect, which concrete tools/methods they use, and what objective third-party evidence proves correctness.
+5. **Prototyping as Planning**: Instead of endless abstract plan reviews without code, build 2–3 minimal runnable prototypes in parallel and let real benchmark/experiment outputs decide.
+6. **Bare-Run First**: When starting from zero, remind against over-scaffolding with heavy templates/rules upfront—run plain prompts first to observe real failure modes, then codify repeated failures into deterministic checks or a minimal skill.
+
+## Repository Structure
+
+- `SKILL.md` — Core skill instructions, always-on pre-translator contract, and routing rules
+- `references/examples.md` — Before/after prompt translations and a `Plain Words -> Precise Terms` cheat sheet
+- `agents/openai.yaml` — Codex UI metadata and implicit-invocation policy
+
+## Installation & Usage
+
+### Option 1: Install as a Codex Skill
+
+```bash
+git clone https://github.com/mawenhao1028/prompt-translator.git "${CODEX_HOME:-$HOME/.codex}/skills/prompt-translator"
+```
+
+Start a new session and invoke `$prompt-translator`, or let Codex trigger it automatically when you ask to rewrite or upgrade a prompt.
+
+### Option 2: Always-On Pre-Translator (Every Substantive Message)
+
+If you want every substantive message to pass through `prompt-translator` visibly before execution, add a routing line to your global `AGENTS.md`:
+
+```markdown
+- Prompt pre-translator (always-on, visible): For every substantive user message (excluding short confirmations like "yes/continue/ok"), run it through `prompt-translator` first and visibly display the upgraded prompt plus key `Plain -> Precise` term upgrades before answering or acting. Stop after translating if only a prompt was requested; pause for confirmation on ambiguous/multi-step/risky tasks; proceed directly on clear, low-risk tasks.
+```
+
+## Contributing
+
+Feedback, prompt improvements, new real-world examples, and PRs are all welcome—feel free to open an Issue or submit a Pull Request.
+
+## License
+
+[MIT](LICENSE)
+
+---
+
+<a id="中文"></a>
+
 # Prompt Translator（提示词翻译官）
 
 一个把日常大白话、语音碎念或模糊想法，自动翻译成**极简但高杠杆** AI 提示词的 Codex Skill。
 
 > **致谢与来源说明**  
 > 本 Skill 根据 **[@poteto](https://x.com/poteto)（土豆姐 / Lauren）** 分享的「如何与 AI 深度对话」核心提示词心法整理制作（包括妄想级目标、复述对齐、`/reframe`、`/sharpen`、`pstack` 四硬要素、原型即规划、代码库才是记忆等实战理念）。  
-> 本项目仅做方法论的 Skill 化整理与中文落地实现。**非常欢迎大家修改、Fork、提 Issue 或 Pull Request 给出优化建议！**
+> 本项目仅做方法论的 Skill 化整理与双语落地实现。**非常欢迎大家修改、Fork、提 Issue 或 Pull Request 给出优化建议！**
 
 ## 它解决什么问题
 
@@ -47,13 +112,9 @@ git clone https://github.com/mawenhao1028/prompt-translator.git "${CODEX_HOME:-$
 - 提示词翻译前置（常驻显式启用）：除“好/继续/确认”等简短口令外，用户的每一句实质输入都先过一遍 `prompt-translator`，并在回复或动手前显式展示精简的升级版提示词与 `原话 → 精准词`；若只索要提示词则止步，若任务模糊/多步/有风险则先等确认再执行，若明确且低风险则先展示翻译再按该版直接推进。
 ```
 
----
+## 欢迎参与改进
 
-## English Summary
-
-**Prompt Translator** is an open-source Codex Skill that compiles plain, vague, or overly modest prompts into short, high-leverage instructions inspired by **[@poteto](https://x.com/poteto)**'s AI prompting practices (ambitious root-cause goals, plain-language restate gates, `/reframe` vocabulary expansion, `/sharpen` 4-step deepening, 4-element `pstack` structure, prototyping-as-planning, and preferring code/type/test constraints over verbose prose rules).
-
-Issues, suggestions, and Pull Requests are warmly welcome!
+欢迎直接提 Issue、Fork 修改或提交 Pull Request 补充更多高频翻译案例与触发规则。
 
 ## License
 
