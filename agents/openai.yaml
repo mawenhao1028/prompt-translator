@@ -1,0 +1,7 @@
+interface:
+  display_name: "提示词翻译官 (Prompt Translator)"
+  short_description: "把大白话自动翻译成狂想级、专家级的高杠杆 AI 提示词"
+  default_prompt: "Use $prompt-translator to translate my plain request into an upgraded high-leverage AI prompt."
+
+policy:
+  allow_implicit_invocation: true
