@@ -16,7 +16,7 @@ When we talk to AI casually ("just make a quick fix", "check if this looks okay"
 
 `prompt-translator` acts as a lightweight pre-compiler for your words: before answering or editing, it upgrades your plain request into a crisp, high-leverage prompt and shows a short `Plain Words -> Precise Terms` mapping so you build sharper prompting vocabulary over time.
 
-## Core Mechanisms (6 Weapons + 4 Hard Elements)
+## Core Mechanisms (7 Weapons + 4 Hard Elements)
 
 For each input, the skill selects only the **1–3 highest-leverage techniques**—keeping prompts short without micromanaging intermediate steps—and converges on the 4-element `pstack` contract (**Clear Goal / Pass-Fail Acceptance Criteria / Runtime Verification Evidence / Scope Boundaries**):
 
@@ -26,11 +26,13 @@ For each input, the skill selects only the **1–3 highest-leverage techniques**
 4. **`/sharpen` 4-Step Deepening**: Make the task deeper rather than wider by asking what top domain experts would do that you didn't ask, which raw primary sources to inspect, which concrete tools/methods they use, and what objective third-party evidence proves correctness.
 5. **Prototyping as Planning**: Instead of endless abstract plan reviews without code, build 2–3 minimal runnable prototypes in parallel and let real benchmark/experiment outputs decide.
 6. **Bare-Run First**: When starting from zero, remind against over-scaffolding with heavy templates/rules upfront—run plain prompts first to observe real failure modes, then codify repeated failures into deterministic checks or a minimal skill.
+7. **Make Rules Earn Their Context**: When `AGENTS.md`, skills, or spec docs keep growing, inventory every rule and convert mechanically checkable claims into types, lints, or tests before deleting the prose. Keep only irreducible judgment calls, and decide what survives with a pre-registered blinded ablation across full, domain-only, and minimal-root instruction sets.
 
 ## Repository Structure
 
 - `SKILL.md` — Core skill instructions, always-on pre-translator contract, and routing rules
 - `references/examples.md` — Before/after prompt translations and a `Plain Words -> Precise Terms` cheat sheet
+- `references/instruction-ablation.md` — Template for auditing agent-facing text and running the instruction ablation
 - `agents/openai.yaml` — Codex UI metadata and implicit-invocation policy
 
 ## Installation & Usage
@@ -77,7 +79,7 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 
 `prompt-translator` 会在你开口后、AI 动手前，先把你的原话“编译”成精准的高杠杆提示词，并附带 `你的大白话 → 精准咒语词` 对照，帮你边用边积累专业表达。
 
-## 核心机制（六大武器 + 四硬要素）
+## 核心机制（七大武器 + 四硬要素）
 
 每次只挑最匹配当前语境的 1–3 个武器，保持 Prompt **短小锋利**，不微操中间步骤，尽量收敛到 `pstack` 4 个硬要素（**明确目标 / 可 Pass-Fail 标准 / 要看的实跑证据 / 约束边界**）：
 
@@ -87,11 +89,13 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 4. **深度 `/sharpen` 四步重写**：追问“专家会做但我没问的事、最原始一手材料、具体方法工具、第三方客观证据”，变深不摊大。
 5. **原型即规划**：纠结无代码的抽象方案时，直接改为并行写 2–3 个可运行原型，跑实验对比拍板。
 6. **先裸跑观察**：从零起步时提醒先用朴素提示词裸跑，观察真实翻车模式后再固化规则，不迷信大而全模板。
+7. **规则要挣到上下文**：`AGENTS.md`、Skill、规格文档越堆越多时先盘点，能机检的转成类型、Lint 或测试后删掉文字，只留不可替代的简短判断；剩下文字用预注册的盲评消融（全量 / 仅领域 / 最小根指令三组）决定去留。
 
 ## 仓库结构
 
-- `SKILL.md` — Skill 主指令、常驻前置契约与六大武器路由
+- `SKILL.md` — Skill 主指令、常驻前置契约与七大武器路由
 - `references/examples.md` — 典型场景改写示范与“大白话 → 精准咒语词”速查表
+- `references/instruction-ablation.md` — 面向 Agent 的文字审计与指令消融盲评模板
 - `agents/openai.yaml` — Codex UI 元数据与隐式启用策略
 
 ## 安装与使用

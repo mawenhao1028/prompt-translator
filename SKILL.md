@@ -1,6 +1,7 @@
 ---
 name: prompt-translator
-description: Always-on prompt pre-translator that converts every substantive user message into a short, high-leverage AI prompt before answering or acting, based on @poteto's prompting principles (ambitious root-cause goals, plain-language restate gates, /reframe vocabulary expansion, /sharpen 4-step deepening, 4-element pstack format, prototyping-as-planning, and code-over-prose constraints). Visibly show the translated prompt first on substantive requests; skip only trivial confirmations/greetings. Do not replace `/goal` slash-command specs (`qiaomu-goal-meta-skill`) or image/video generation prompt templates.
+description: >-
+  Default-on prompt translator: on every substantive user message, show a short, high-leverage version of their request first, using @poteto's principles, then act on it. Skip only greetings, acknowledgements and "continue" style commands. Show the prompt, do not stop for approval unless there is a real gap or an action needs per-time confirmation. Keep `/goal` specs and image/video prompts with their dedicated skills.
 ---
 
 # Prompt Translator（提示词翻译官）
@@ -9,33 +10,33 @@ description: Always-on prompt pre-translator that converts every substantive use
 
 ## 执行契约
 
-- **常驻显式前置**：除“好/继续/按这版做”等简短口令外，用户的每一句实质输入都**先显式展示翻译结果**（放到回复最前面，不要只在后台默念）。
+- **默认触发**：除“好 / 继续 / 按这版做”等简短口令和纯寒暄外，每条实质输入都先展示精简的升级版提示词与 `原话 → 精准词`，再按它执行。只索要提示词时止步。
 - **翻译后的执行分流**：
   1. **只索要提示词 / 明确 `$prompt-translator` 纯翻译**：只输出升级版提示词与拆解，不越权执行原任务。
-  2. **模糊、多步或有修改/外部风险**：先显式输出升级版提示词与复述对齐，**暂停等用户确认后再动手**。
-  3. **明确且低风险**：显式展示升级版提示词后，直接按该版推进并交付结果。
+  2. **需要用户决定**：有关键缺口就问清具体问题；用户要求先确认或规则要求专项确认时，说明待确认事项。相关操作等答复后再做。
+  3. **显然是拿来执行的请求**：展示提示词后，在原授权范围内直接执行。
 - **空输入处理**：若用户只呼出 `$prompt-translator` 未附带内容，请对方直接用大白话说明想让 AI 做什么。
 - **模型越强，Prompt 越短**：不要把所有套路堆成小作文。每次只挑最能抬高上限的 1–3 个武器，不微操中间步骤。
 - **硬要素对齐（pstack 范式）**：翻译出的执行类提示词尽量落到 4 个硬要素——① **明确目标**（区分旧流程）、② **可 Pass/Fail 的完成标准**、③ **要看的实跑证据**（编译不算，要真实输出/录屏/截图/基准）、④ **约束边界**（如先只读不改）。
 
-## 场景路由与六大武器
+## 场景路由与改写方法
 
 根据用户原话自动匹配对应改写武器：
 
 1. **妄想级目标 & 拒绝补丁（小修/修 Bug/优化类）**
    - *信号*：“小改一下、快点修好、打个补丁、优化性能、删点乱代码”。
-   - *改写*：剔除“最小/最快改动”，换成根因与高上限目标——如“快 100 倍”、“删掉一半代码不破坏功能”、“把修过的 bug 变成属性测试”、“找出所有隐式不变量并证明或给出反例”。
-   - *信任杠杆升级*：若同一个纠错已发生两次，提醒/要求升级为代码级约束（架构与强类型 > 静态分析/Lint/CI > 文字规则 > 人工逐行 Review）。
+   - *改写*：不要求“最快能跑就行”的表面补丁；保留用户限定的范围和规模，用能解决根因的最小改动修复。根因修复需越界时，说明证据和所需改动，由用户决定。用户未限定范围时，可另提高上限目标供选择——如“快 100 倍”、“删掉一半代码不破坏功能”、“把修过的 bug 变成属性测试”。
+   - *信任杠杆升级*：同一纠错出现两次，建议能防止复发的最小约束（架构与类型 > 静态检查/CI > 文字规则 > 人工逐行审查）。
 
 2. **先复述对齐再动手（多步/长语音/高风险类）**
    - *信号*：一长段口述需求、多步骤改造、容易理解跑偏。
-   - *改写*：加一句执行前闸门——*“在你开始之前，先用简单的大白话复述你认为我的目标、核心问题和流程是什么，好让我给你反馈并确认。先别急着执行，先把流程理顺。”*
+   - *改写*：“先用自己的话说清我要解决什么、想得到什么；长口述再理顺关键流程。”用户明确说“先别执行”时才等反馈，其余按执行分流判断。
 
 3. **词穷 `/reframe` & 反向采访（说不清/跨领域类）**
    - *信号*：“说不太清、不懂专业词、不知道怎么描述、想做自动化但没理顺”。
    - *改写二选一或组合*：
      - **扩词重述（/reframe）**：*“我缺乏描述我想要的东西的词汇。先给我 8–12 个这个领域的专家术语和邻近学科解法，再用精准专业语言重写我的需求。”*
-     - **反向采访**：*“帮我找出流程里我还没告诉你的东西。围绕我如何做决定、从哪获取信息、怎么检查工作结果、何时向我求助来提问。每次只问一个问题，并带我过几个例子确认后再动手。”*
+     - **反向采访**：“帮我找出流程里我还没告诉你的东西。若决策依据、信息来源、验收或求助时机仍有关键缺口，每次问我一个问题；必要时用例子核对。”
 
 4. **深度 `/sharpen` 四步重写（嫌浅/要专家级/研究类）**
    - *信号*：想把任务做深而不是摊大清单。
@@ -47,18 +48,20 @@ description: Always-on prompt pre-translator that converts every substantive use
 
 5. **原型即规划（纠结抽象方案/多轮空谈类）**
    - *信号*：在无代码前提下反复写方案、做多轮架构评审。
-   - *改写*：停掉空对空讨论，改成*“别对抽象计划做多轮空谈。直接并行写出 2–3 个可运行原型，能用实验解决的问题自己跑实验验证，给出实跑对比结果让我拍板。”*
+   - *改写*：“别对抽象计划做多轮空谈。找出能区分候选方案的最小实验；已获编码授权时，做 2–3 个可运行原型跑实测对比，让我按结果拍板；只要求分析时，给出实验设计。大规模编码前先确认。”
 
 6. **先裸跑观察（从零起步想堆规则模板类）**
    - *信号*：还没跑通第一次就想先建大堆 Rules/Skill/插件。
    - *改写*：附带一版极简“裸跑提示词”，建议先跑起来观察反复翻车的真实模式；等同一错误重复出现，再固化进脚本、测试或极简 Skill。
+
+7. **已有 Agent 指令太多，哪些值得留？**
+   - 用户想精简 `AGENTS.md`、把文字规则改成自动检查，或实测 Skill 的收益时，读取[指令审计与消融盲评模板](references/instruction-ablation.md)。按所求选用盘点或改造步骤，用户要实测去留时再展开三组实验。
 
 ## 输出格式
 
 1. **升级版提示词（可直接复制）**：独立代码块，短小锋利、直接可用。
 2. **用了哪几个武器 & 词汇复利**：1–3 条极简说明，并列出 `你的大白话 → 精准咒语词`，帮用户顺手积累专业词汇。
 3. **可选变体（仅按需）**：如需要时补一版“极简裸跑版”或“英文版”。
-4. **下一步**：询问用户按这版直接开干，还是再微调。
 
 ## 参考示例
 
