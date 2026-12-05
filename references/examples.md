@@ -91,6 +91,18 @@
   先给一版分镜让我确认，再生成；验收看“像不像真实手机素材”，不是看画面多精致。
   ```
 
+### 10. 让它自己迭代优化 → 固定预算 Git 棘轮
+- **用户原话**：“这个脚本还能再快，你让它自己跑几十轮优化，分数涨了就留，别越改越乱。”
+- **升级版提示词**：
+  ```text
+  在独立 Git worktree 中用固定预算棘轮循环改进 target.py，目标是把 eval.py 的 metric 往上推。
+  开跑前先审计评分器：同输入同分、故意改坏会降分、改测试/写死答案会被拦、holdout 在循环中不可读。
+  每轮只提一个可证伪假设，只改 target.py；记录 BASE=$(git rev-parse HEAD)，提交后跑分。
+  严格更好且无硬底线回归才保留；否则确认 worktree 干净后 git reset --hard "$BASE"。
+  分数持平：更简单就留，更复杂就回滚。日志记 worst_regression，不只看总分。
+  上限 30 轮；连续 8 次丢弃、评分器被改或我打断就停。交付基线/最终分数、results.tsv、diff stat、前 3 个有效改进和 holdout 验收。
+  ```
+
 ## 常用“大白话 → 精准咒语词”速查
 
 | 用户大白话 | 精准咒语词 |
@@ -112,3 +124,8 @@
 | 视频电影感 | 负向风格约束：不要调色/运镜/电影感，手机实拍 + 逐秒分镜 + 现场声 |
 | 规则太多 | 文字要赚回它的 context window；能变类型/Lint/测试就删 prose，剩下的话用盲评证明 |
 | 重构怕炸 | 先补“能失败”的基线，再授权大删；没覆盖就先限一个函数/一条链路 |
+| 让它自己迭代 | 固定预算 Git 棘轮：锁定评分器 + 唯一 target + 严格变好才保留 |
+| 分数涨了 | 先看 holdout、硬底线和最差回归，不只看 aggregate |
+| 总分红但个别炸 | per-case `worst_regression` gate：关键用例变差就不算赢 |
+| 回滚 | 先确认 worktree 干净，精确 reset 到本轮 BASE；不要盲用 `HEAD~1` |
+| 评分器 | evaluator contract：deterministic、machine-readable、anti-cheat、noise-calibrated |
