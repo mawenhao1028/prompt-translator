@@ -16,17 +16,18 @@ When we talk to AI casually ("just make a quick fix", "check if this looks okay"
 
 `prompt-translator` acts as a lightweight pre-compiler for your words: before answering or editing, it upgrades your plain request into a crisp, high-leverage prompt and shows a short `Plain Words -> Precise Terms` mapping so you build sharper prompting vocabulary over time.
 
-## Core Mechanisms (7 Weapons + 4 Hard Elements)
+## Core Mechanisms (8 Weapons + 4 Hard Elements)
 
 For each input, the skill selects only the **1–3 highest-leverage techniques**—keeping prompts short without micromanaging intermediate steps—and converges on the 4-element `pstack` contract (**Clear Goal / Pass-Fail Acceptance Criteria / Runtime Verification Evidence / Scope Boundaries**):
 
-1. **Ambitious Goals & No Band-Aids**: Replace "minimal/quick fix" framing with root-cause elimination, 10–100x speedups, cutting half the code without breaking behavior, turning fixed bugs into property-based tests, and proving or finding counterexamples for implicit invariants. Repeated mistakes should be promoted into strong types, lint rules, or CI checks.
+1. **Anti-Politeness & Ambitious Goals**: Replace "just gently tweak it, don't touch anything else" with explicit authorization: "You are the long-term owner of this codebase; rewrite to the root cause, do not paper over it with try/catch, special cases, or compatibility layers; delete replaced implementations after migrating callers." Pair 10–100x goals and deletion goals with worktree isolation, behavioral baselines, batch commits, and enforceable boundaries.
 2. **Plain-Language Restate Gate**: For multi-step, ambiguous, or risky requests, require the AI to restate your goal, root problem, and workflow in plain language and pause for confirmation before acting.
-3. **`/reframe` & Guided Interview**: When you lack the right domain vocabulary, ask for 8–12 expert terms and adjacent-domain techniques first, or have the AI interview you one question at a time with concrete examples.
+3. **`/reframe`, Term-First & Guided Interview**: When one precise term can align the task, lead with that term (`coyote time`, `vacuously true`, `Deletion Test`); otherwise ask for 8–12 expert terms and adjacent-domain techniques, or have the AI interview you one question at a time with concrete examples.
 4. **`/sharpen` 4-Step Deepening**: Make the task deeper rather than wider by asking what top domain experts would do that you didn't ask, which raw primary sources to inspect, which concrete tools/methods they use, and what objective third-party evidence proves correctness.
 5. **Prototyping as Planning**: Instead of endless abstract plan reviews without code, build 2–3 minimal runnable prototypes in parallel and let real benchmark/experiment outputs decide.
 6. **Bare-Run First**: When starting from zero, remind against over-scaffolding with heavy templates/rules upfront—run plain prompts first to observe real failure modes, then codify repeated failures into deterministic checks or a minimal skill.
 7. **Make Rules Earn Their Context**: When `AGENTS.md`, skills, or spec docs keep growing, inventory every rule and convert mechanically checkable claims into types, lints, or tests before deleting the prose. Keep only irreducible judgment calls, and decide what survives with a pre-registered blinded ablation across full, domain-only, and minimal-root instruction sets.
+8. **Anti-AI-Slop Negative Constraints**: For UI, writing, and video, specify what to remove, not just what to add: drop unnecessary secondary labels and let layout explain itself; ban adverbial padding and template skeletons in Chinese prose; say "no cinematic look, no color grading, shoot it like a neighbor's phone" before writing the shot list. Verify with before/after samples, not adjectives.
 
 ## Repository Structure
 
@@ -79,21 +80,22 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 
 `prompt-translator` 会在你开口后、AI 动手前，先把你的原话“编译”成精准的高杠杆提示词，并附带 `你的大白话 → 精准咒语词` 对照，帮你边用边积累专业表达。
 
-## 核心机制（七大武器 + 四硬要素）
+## 核心机制（八大武器 + 四硬要素）
 
 每次只挑最匹配当前语境的 1–3 个武器，保持 Prompt **短小锋利**，不微操中间步骤，尽量收敛到 `pstack` 4 个硬要素（**明确目标 / 可 Pass-Fail 标准 / 要看的实跑证据 / 约束边界**）：
 
-1. **妄想级目标 & 拒绝补丁**：把“小改/先跑通”升级为根因消除、百倍提速、删半代码、属性测试、隐式不变量与反例；重复踩坑建议固化进强类型 / Lint / CI。
+1. **反客气 & 妄想级目标**：把“轻轻修/尽量别动别的”翻译成明确授权：“你是长期 Owner，按根因重写，不要用 try/catch、特判、兼容层糊过去；迁完调用方就删旧实现。”百倍提速、删半代码这类目标要配 worktree、行为基线、分批提交和可执行边界。
 2. **先复述对齐再动手**：长语音或多步骤任务加执行前闸门，先让 AI 用大白话复述目标与流程，确认再干。
-3. **词穷 `/reframe` & 反向采访**：说不清时先索要 8–12 个专家术语与邻近学科解法重写需求，或让 AI 一次一问反向采访+过例子。
+3. **词穷 `/reframe`、术语先行 & 反向采访**：一个精准术语能对齐就先给一个（`coyote time`、`vacuously true`、`Deletion Test`）；否则再索要 8–12 个专家术语与邻近学科解法，或让 AI 一次一问反向采访+过例子。
 4. **深度 `/sharpen` 四步重写**：追问“专家会做但我没问的事、最原始一手材料、具体方法工具、第三方客观证据”，变深不摊大。
 5. **原型即规划**：纠结无代码的抽象方案时，直接改为并行写 2–3 个可运行原型，跑实验对比拍板。
 6. **先裸跑观察**：从零起步时提醒先用朴素提示词裸跑，观察真实翻车模式后再固化规则，不迷信大而全模板。
 7. **规则要挣到上下文**：`AGENTS.md`、Skill、规格文档越堆越多时先盘点，能机检的转成类型、Lint 或测试后删掉文字，只留不可替代的简短判断；剩下文字用预注册的盲评消融（全量 / 仅领域 / 最小根指令三组）决定去留。
+8. **反 AI 味负向约束**：UI、写作、视频不要只说“好看/自然/高级”，要写清删什么：UI 删多余副标题和说明卡，让排版自己解释；中文禁程度/方式状语和模板骨架；视频先写“不要电影感、不要调色、像邻居手机随手拍”，再给逐秒分镜。验收看改前/改后样本，不看形容词。
 
 ## 仓库结构
 
-- `SKILL.md` — Skill 主指令、常驻前置契约与七大武器路由
+- `SKILL.md` — Skill 主指令、常驻前置契约与八大武器路由
 - `references/examples.md` — 典型场景改写示范与“大白话 → 精准咒语词”速查表
 - `references/instruction-ablation.md` — 面向 Agent 的文字审计与指令消融盲评模板
 - `agents/openai.yaml` — Codex UI 元数据与隐式启用策略
