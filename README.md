@@ -30,6 +30,8 @@ For each input, the skill selects only the **1–3 highest-leverage techniques**
 8. **Anti-AI-Slop Negative Constraints**: For UI, writing, and video, specify what to remove, not just what to add: drop unnecessary secondary labels and let layout explain itself; ban adverbial padding and template skeletons in Chinese prose; say "no cinematic look, no color grading, shoot it like a neighbor's phone" before writing the shot list. Verify with before/after samples, not adjectives.
 9. **Fixed-Budget Ratchet Loop**: For script, prompt, crawler, page, or copy optimization, lock a read-only evaluator first (external holdout, hash check, hard floors), allow only one target file to change, and run one falsifiable hypothesis per round. Keep only changes that strictly beat the noise floor; otherwise roll back to the round's base commit. Track `worst_regression`, not just the aggregate score, and stop at a fixed budget.
 
+**Fast path**: when the request is clear, the model is strong, and risk is low, skip the full nine-weapon breakdown and emit a three-line prompt: **Goal / Verification / Boundary**. This keeps the translator from becoming the overprompting it is meant to prevent.
+
 ## Repository Structure
 
 - `SKILL.md` — Core skill instructions, always-on pre-translator contract, and routing rules
@@ -95,6 +97,8 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 7. **规则要挣到上下文**：`AGENTS.md`、Skill、规格文档越堆越多时先盘点，能机检的转成类型、Lint 或测试后删掉文字，只留不可替代的简短判断；剩下文字用预注册的盲评消融（全量 / 仅领域 / 最小根指令三组）决定去留。
 8. **反 AI 味负向约束**：UI、写作、视频不要只说“好看/自然/高级”，要写清删什么：UI 删多余副标题和说明卡，让排版自己解释；中文禁程度/方式状语和模板骨架；视频先写“不要电影感、不要调色、像邻居手机随手拍”，再给逐秒分镜。验收看改前/改后样本，不看形容词。
 9. **固定预算棘轮循环**：优化脚本、提示词、爬虫、页面或文案时，先锁一个只读评分器（外部 holdout、哈希校验、硬底线），只允许一个 target 文件改动；每轮一个可证伪假设，严格超过噪声才保留，否则回滚到本轮 BASE。日志记 `worst_regression`，不只看总分，到固定预算就停。
+
+**Fast path（强模型三行版）**：任务清晰、模型强、风险低时，不展开九大武器，只给 `目标 / 验收 / 边界` 三行；避免翻译器本身变成 overprompting。
 
 ## 仓库结构
 

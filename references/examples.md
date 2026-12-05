@@ -103,6 +103,25 @@
   上限 30 轮；连续 8 次丢弃、评分器被改或我打断就停。交付基线/最终分数、results.tsv、diff stat、前 3 个有效改进和 holdout 验收。
   ```
 
+### 11. 强模型 + 清晰任务 → Fast path 三行版
+- **用户原话**：“把这个导出脚本改成流式写入，别把内存撑爆。”
+- **Fast path**：
+  ```text
+  目标：把 export.py 改成流式写入，峰值内存不随文件大小线性增长。
+  验收：用 1GB 样例跑通，输出与原版逐字节一致；记录峰值 RSS，必须低于 200MB；给出命令和结果。
+  边界：只改 export.py；不改 CLI 参数和输出格式；跑不通先报失败点，不要静默降级。
+  ```
+
+### 12. 代码 review → fresh-context reviewer
+- **用户原话**：“帮我 review 这个 diff，别只看风格。”
+- **升级版提示词**：
+  ```text
+  你是没看过本次对话的独立 reviewer。先读 spec.md 和 git diff，不要假设作者意图。
+  只报会导致错误、回归、安全/数据风险、不可维护的问题；按严重程度给位置、触发条件、影响和证据。
+  忽略命名、格式和个人偏好。无法确认的标“待核验”，不要编造。
+  最后给：阻断项 / 建议项 / 已检查范围 / 残余风险。
+  ```
+
 ## 常用“大白话 → 精准咒语词”速查
 
 | 用户大白话 | 精准咒语词 |
@@ -129,3 +148,5 @@
 | 总分红但个别炸 | per-case `worst_regression` gate：关键用例变差就不算赢 |
 | 回滚 | 先确认 worktree 干净，精确 reset 到本轮 BASE；不要盲用 `HEAD~1` |
 | 评分器 | evaluator contract：deterministic、machine-readable、anti-cheat、noise-calibrated |
+| 强模型还写长提示 | Fast path：目标 / 验收 / 边界三行，过程交给模型 |
+| 让另一个模型 review | fresh-context reviewer：新会话 + spec + 只报缺陷和证据 |
