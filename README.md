@@ -16,7 +16,7 @@ When we talk to AI casually ("just make a quick fix", "check if this looks okay"
 
 `prompt-translator` acts as a lightweight pre-compiler for your words: before answering or editing, it upgrades your plain request into a crisp, high-leverage prompt and shows a short `Plain Words -> Precise Terms` mapping so you build sharper prompting vocabulary over time.
 
-## Core Mechanisms (9 Weapons + 4 Hard Elements)
+## Core Mechanisms (12 Weapons + 4 Hard Elements)
 
 For each input, the skill selects only the **1–3 highest-leverage techniques**—keeping prompts short without micromanaging intermediate steps—and converges on the 4-element `pstack` contract (**Clear Goal / Pass-Fail Acceptance Criteria / Runtime Verification Evidence / Scope Boundaries**):
 
@@ -29,13 +29,17 @@ For each input, the skill selects only the **1–3 highest-leverage techniques**
 7. **Make Rules Earn Their Context**: When `AGENTS.md`, skills, or spec docs keep growing, inventory every rule and convert mechanically checkable claims into types, lints, or tests before deleting the prose. Keep only irreducible judgment calls, and decide what survives with a pre-registered blinded ablation across full, domain-only, and minimal-root instruction sets.
 8. **Anti-AI-Slop Negative Constraints**: For UI, writing, and video, specify what to remove, not just what to add: drop unnecessary secondary labels and let layout explain itself; ban adverbial padding and template skeletons in Chinese prose; say "no cinematic look, no color grading, shoot it like a neighbor's phone" before writing the shot list. Verify with before/after samples, not adjectives.
 9. **Fixed-Budget Ratchet Loop**: For script, prompt, crawler, page, or copy optimization, lock a read-only evaluator first (external holdout, hash check, hard floors), allow only one target file to change, and run one falsifiable hypothesis per round. Keep only changes that strictly beat the noise floor; otherwise roll back to the round's base commit. Track `worst_regression`, not just the aggregate score, and stop at a fixed budget.
+10. **Empirical Investigation**: For bugs and unfamiliar systems, require read-only first, the exact files/logs/commands inspected, and an evidence chain for every claim. "Be empirical" is not a substitute for actual access to real data.
+11. **State-Machine Counterexamples**: For orders, payments, permissions and retries, draw every state transition first, then hunt for concrete counterexample paths such as duplicate charges, duplicate notifications or stuck states. Confirm before changing code.
+12. **Long-Run Autonomous Execution**: For batch work or long tuning, define the final completion standard, let the agent make reversible decisions, require one change + one test + one log entry at a time, revert ineffective changes, and end with a plain-language summary of evidence, decisions and risks.
 
-**Fast path**: when the request is clear, the model is strong, and risk is low, skip the full nine-weapon breakdown and emit a three-line prompt: **Goal / Verification / Boundary**. This keeps the translator from becoming the overprompting it is meant to prevent.
+**Fast path**: when the request is clear, the model is strong, and risk is low, skip the full twelve-weapon breakdown and emit a three-line prompt: **Goal / Verification / Boundary**. This keeps the translator from becoming the overprompting it is meant to prevent.
 
 ## Repository Structure
 
 - `SKILL.md` — Core skill instructions, always-on pre-translator contract, and routing rules
 - `references/examples.md` — Before/after prompt translations and a `Plain Words -> Precise Terms` cheat sheet
+- `references/prompt-cards.md` — Twelve scene cards with “use / don't use” boundaries
 - `references/instruction-ablation.md` — Template for auditing agent-facing text and running the instruction ablation
 - `references/ratchet-loop.md` — Fixed-budget Git ratchet template with evaluator audit and rollback safety
 - `agents/openai.yaml` — Codex UI metadata and implicit-invocation policy
@@ -84,7 +88,7 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 
 `prompt-translator` 会在你开口后、AI 动手前，先把你的原话“编译”成精准的高杠杆提示词，并附带 `你的大白话 → 精准咒语词` 对照，帮你边用边积累专业表达。
 
-## 核心机制（九大武器 + 四硬要素）
+## 核心机制（十二大武器 + 四硬要素）
 
 每次只挑最匹配当前语境的 1–3 个武器，保持 Prompt **短小锋利**，不微操中间步骤，尽量收敛到 `pstack` 4 个硬要素（**明确目标 / 可 Pass-Fail 标准 / 要看的实跑证据 / 约束边界**）：
 
@@ -97,13 +101,17 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 7. **规则要挣到上下文**：`AGENTS.md`、Skill、规格文档越堆越多时先盘点，能机检的转成类型、Lint 或测试后删掉文字，只留不可替代的简短判断；剩下文字用预注册的盲评消融（全量 / 仅领域 / 最小根指令三组）决定去留。
 8. **反 AI 味负向约束**：UI、写作、视频不要只说“好看/自然/高级”，要写清删什么：UI 删多余副标题和说明卡，让排版自己解释；中文禁程度/方式状语和模板骨架；视频先写“不要电影感、不要调色、像邻居手机随手拍”，再给逐秒分镜。验收看改前/改后样本，不看形容词。
 9. **固定预算棘轮循环**：优化脚本、提示词、爬虫、页面或文案时，先锁一个只读评分器（外部 holdout、哈希校验、硬底线），只允许一个 target 文件改动；每轮一个可证伪假设，严格超过噪声才保留，否则回滚到本轮 BASE。日志记 `worst_regression`，不只看总分，到固定预算就停。
+10. **实证排查**：Bug 和陌生系统先只读，列出查过的文件、日志、命令和运行结果；每个判断都要有证据。“be empirical” 不能替代真实数据访问。
+11. **状态机反例**：订单、支付、权限和重试先画完整状态流转，再找重复扣款、重复通知、状态卡死等具体反例路径；确认后再改代码。
+12. **长任务自主执行**：批量任务或长调优先定最终完成标准，可逆决定交给 Agent；每次改一处、测一次、记一行日志，无效就撤回，结束给证据、决策和风险总结。
 
-**Fast path（强模型三行版）**：任务清晰、模型强、风险低时，不展开九大武器，只给 `目标 / 验收 / 边界` 三行；避免翻译器本身变成 overprompting。
+**Fast path（强模型三行版）**：任务清晰、模型强、风险低时，不展开十二大武器，只给 `目标 / 验收 / 边界` 三行；避免翻译器本身变成 overprompting。
 
 ## 仓库结构
 
-- `SKILL.md` — Skill 主指令、常驻前置契约与九大武器路由
+- `SKILL.md` — Skill 主指令、常驻前置契约与十二大武器路由
 - `references/examples.md` — 典型场景改写示范与“大白话 → 精准咒语词”速查表
+- `references/prompt-cards.md` — 12 张场景提示词卡片，含“适合/别用”边界
 - `references/instruction-ablation.md` — 面向 Agent 的文字审计与指令消融盲评模板
 - `references/ratchet-loop.md` — 固定预算 Git 棘轮模板，含评分器审计与回滚安全
 - `agents/openai.yaml` — Codex UI 元数据与隐式启用策略
