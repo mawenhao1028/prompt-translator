@@ -21,8 +21,8 @@ When we talk to AI casually ("just make a quick fix", "check if this looks okay"
 For each input, the skill selects only the **1–3 highest-leverage techniques**—keeping prompts short without micromanaging intermediate steps—and converges on the 4-element `pstack` contract (**Clear Goal / Pass-Fail Acceptance Criteria / Runtime Verification Evidence / Scope Boundaries**):
 
 1. **Anti-Politeness & Ambitious Goals**: Replace "just gently tweak it, don't touch anything else" with explicit authorization: "You are the long-term owner of this codebase; rewrite to the root cause, do not paper over it with try/catch, special cases, or compatibility layers; delete replaced implementations after migrating callers." Pair 10–100x goals and deletion goals with worktree isolation, behavioral baselines, batch commits, and enforceable boundaries.
-2. **Plain-Language Restate Gate**: For multi-step, ambiguous, or risky requests, require the AI to restate your goal, root problem, and workflow in plain language and pause for confirmation before acting.
-3. **`/reframe`, Term-First & Guided Interview**: When one precise term can align the task, lead with that term (`coyote time`, `vacuously true`, `Deletion Test`); otherwise ask for 8–12 expert terms and adjacent-domain techniques, or have the AI interview you one question at a time with concrete examples.
+2. **Plain-Language Restate Gate**: For multi-step or ambiguous requests, require the AI to restate your goal, root problem, and workflow in plain language. Pause only when a key input is missing, the ambiguity would change the plan, you asked to wait, or the current rules require confirmation.
+3. **`/reframe`, Term-First & Guided Interview**: When one precise term can align the task, lead with that term (`coyote time`, `vacuously true`, `Deletion Test`); otherwise give 1–3 expert terms first, and expand to 8–12 with verified sources only when you confirm a deep reframe. Adjacent-domain techniques and one-question-at-a-time interviews remain optional.
 4. **`/sharpen` 4-Step Deepening**: Make the task deeper rather than wider by asking what top domain experts would do that you didn't ask, which raw primary sources to inspect, which concrete tools/methods they use, and what objective third-party evidence proves correctness.
 5. **Prototyping as Planning**: Instead of endless abstract plan reviews without code, build 2–3 minimal runnable prototypes in parallel and let real benchmark/experiment outputs decide.
 6. **Bare-Run First**: When starting from zero, remind against over-scaffolding with heavy templates/rules upfront—run plain prompts first to observe real failure modes, then codify repeated failures into deterministic checks or a minimal skill.
@@ -59,7 +59,7 @@ Start a new session and invoke `$prompt-translator`, or let Codex trigger it aut
 If you want every substantive message to pass through `prompt-translator` visibly before execution, add a routing line to your global `AGENTS.md`:
 
 ```markdown
-- Prompt pre-translator (always-on, visible): For every substantive user message (excluding short confirmations like "yes/continue/ok"), run it through `prompt-translator` first and visibly display the upgraded prompt plus key `Plain -> Precise` term upgrades before answering or acting. Stop after translating if only a prompt was requested; pause for confirmation on ambiguous/multi-step/risky tasks; proceed directly on clear, low-risk tasks.
+- Prompt pre-translator (always-on, visible): For every substantive user message (excluding short confirmations like "yes/continue/ok"), run it through `prompt-translator` first and visibly display the upgraded prompt plus key `Plain -> Precise` term upgrades before answering or acting. Stop after translating if only a prompt was requested; pause only when a key input is missing, an ambiguity would change the plan, or the rules require confirmation; otherwise proceed directly.
 ```
 
 ## Contributing
@@ -93,8 +93,8 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 每次只挑最匹配当前语境的 1–3 个武器，保持 Prompt **短小锋利**，不微操中间步骤，尽量收敛到 `pstack` 4 个硬要素（**明确目标 / 可 Pass-Fail 标准 / 要看的实跑证据 / 约束边界**）：
 
 1. **反客气 & 妄想级目标**：把“轻轻修/尽量别动别的”翻译成明确授权：“你是长期 Owner，按根因重写，不要用 try/catch、特判、兼容层糊过去；迁完调用方就删旧实现。”百倍提速、删半代码这类目标要配 worktree、行为基线、分批提交和可执行边界。
-2. **先复述对齐再动手**：长语音或多步骤任务加执行前闸门，先让 AI 用大白话复述目标与流程，确认再干。
-3. **词穷 `/reframe`、术语先行 & 反向采访**：一个精准术语能对齐就先给一个（`coyote time`、`vacuously true`、`Deletion Test`）；否则再索要 8–12 个专家术语与邻近学科解法，或让 AI 一次一问反向采访+过例子。
+2. **先复述对齐再动手**：长语音或多步骤任务先让 AI 用大白话复述目标与流程；只有缺关键输入、歧义会改变方案、你要求等待或规则要求确认时才停。
+3. **词穷 `/reframe`、术语先行 & 反向采访**：一个精准术语能对齐就先给一个（`coyote time`、`vacuously true`、`Deletion Test`）；否则先给 1–3 个，确认要深度扩词后再索要 8–12 个专家术语（附来源并逐条核实），邻近学科解法与一次一问的反向采访按需使用。
 4. **深度 `/sharpen` 四步重写**：追问“专家会做但我没问的事、最原始一手材料、具体方法工具、第三方客观证据”，变深不摊大。
 5. **原型即规划**：纠结无代码的抽象方案时，直接改为并行写 2–3 个可运行原型，跑实验对比拍板。
 6. **先裸跑观察**：从零起步时提醒先用朴素提示词裸跑，观察真实翻车模式后再固化规则，不迷信大而全模板。
@@ -131,7 +131,7 @@ git clone https://github.com/mawenhao1028/prompt-translator.git "${CODEX_HOME:-$
 如果你希望平时每说一句实质需求，AI 都先显式给出翻译后的提示词再决定确认或执行，可以在你的全局 `AGENTS.md` 中加入一行路由规则：
 
 ```markdown
-- 提示词翻译前置（常驻显式启用）：除“好/继续/确认”等简短口令外，用户的每一句实质输入都先过一遍 `prompt-translator`，并在回复或动手前显式展示精简的升级版提示词与 `原话 → 精准词`；若只索要提示词则止步，若任务模糊/多步/有风险则先等确认再执行，若明确且低风险则先展示翻译再按该版直接推进。
+- 提示词翻译前置（常驻显式启用）：除“好/继续/确认”等简短口令外，用户的每一句实质输入都先过一遍 `prompt-translator`，并在回复或动手前显式展示精简的升级版提示词与 `原话 → 精准词`；若只索要提示词则止步；仅在缺关键输入、歧义会改变方案、你要求等待或现行规则要求确认时先停；否则先展示翻译再按该版直接推进。
 ```
 
 ## 欢迎参与改进
