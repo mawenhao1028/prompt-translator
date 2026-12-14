@@ -40,6 +40,7 @@ For each input, the skill selects only the **1–3 highest-leverage techniques**
 - `SKILL.md` — Core skill instructions, always-on pre-translator contract, and routing rules
 - `references/examples.md` — Before/after prompt translations and a `Plain Words -> Precise Terms` cheat sheet
 - `references/prompt-cards.md` — Twelve scene cards with “use / don't use” boundaries
+- `references/weapon-details.md` — Full rewrites and boundaries for the lower-frequency weapons (5, 6, 8, 9, 11, 12)
 - `references/instruction-ablation.md` — Template for auditing agent-facing text and running the instruction ablation
 - `references/ratchet-loop.md` — Fixed-budget Git ratchet template with evaluator audit and rollback safety
 - `agents/openai.yaml` — Codex UI metadata and implicit-invocation policy
@@ -112,6 +113,7 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 - `SKILL.md` — Skill 主指令、常驻前置契约与十二大武器路由
 - `references/examples.md` — 典型场景改写示范与“大白话 → 精准咒语词”速查表
 - `references/prompt-cards.md` — 12 张场景提示词卡片，含“适合/别用”边界
+- `references/weapon-details.md` — 低频武器（5、6、8、9、11、12）的完整改写与边界
 - `references/instruction-ablation.md` — 面向 Agent 的文字审计与指令消融盲评模板
 - `references/ratchet-loop.md` — 固定预算 Git 棘轮模板，含评分器审计与回滚安全
 - `agents/openai.yaml` — Codex UI 元数据与隐式启用策略
