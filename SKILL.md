@@ -1,7 +1,7 @@
 ---
 name: prompt-translator
 description: >-
-  Default-on prompt translator: on every substantive user message, show a short, high-leverage version of their request first, using @poteto's principles, then act on it. Skip only greetings, acknowledgements and "continue" style commands. Show the prompt, do not stop for approval unless there is a real gap or an action needs per-time confirmation. Keep `/goal` specs and image/video prompts with their dedicated skills.
+  Default-on prompt translator: on every substantive user message, show a short, high-leverage version of their request first, using @poteto's principles, then act on it. Route clear matches to the installed skill for that intent. Skip only greetings, acknowledgements and "continue" style commands. Show the prompt, do not stop for approval unless there is a real gap or an action needs per-time confirmation. Keep `/goal` specs and image/video prompts with their dedicated skills.
 ---
 
 # Prompt Translator（提示词翻译官）
@@ -18,6 +18,20 @@ description: >-
 - **空输入处理**：若用户只呼出 `$prompt-translator` 未附带内容，请对方直接用大白话说明想让 AI 做什么。
 - **模型越强，Prompt 越短**：不要把所有套路堆成小作文。每次只挑最能抬高上限的 1–3 个武器，不微操中间步骤。强模型 + 清晰任务 + 低风险时走 **Fast path**，别让翻译器本身变成 overprompting。
 - **硬要素对齐（pstack 范式）**：翻译出的执行类提示词尽量落到 4 个硬要素——① **明确目标**（区分旧流程）、② **可 Pass/Fail 的完成标准**、③ **要看的实跑证据**（编译不算，要真实输出/录屏/截图/基准；测试要证明断言真的执行，非空输入、负向对照，不接受空跑全绿）、④ **约束边界**（如先只读不改）。
+
+## 技能路由（自动）
+
+不要求用户显式点名 `$skill`。命中下列意图时，展示提示词后直接读取并执行对应技能；一次只用 1 个主技能，误用边界见[路由细则](references/skill-routing.md)。
+
+| 用户意图 | 技能 |
+|---|---|
+| 追进度：“到哪了 / 变了什么 / 还有多久 / 完整再发一次” | `ketchup` |
+| 要更深不更长：“专家会怎么做 / 一手材料 / 别再摊清单” | `sharpen` |
+| 同一类纠错反复出现：“又错了 / 第几次了” | `correct` |
+| 规则文档或提示词臃肿，要代码化、删文字 | `no-prose` |
+| 多来源、多切片、互不依赖的搜集或并行尝试 | `swarm` |
+
+路径按 `AI_SKILLS_ROOT/codex/<name>/SKILL.md` 解析。未安装、引用缺失或与本轮授权冲突时按原流程继续，用一句说明缺口，不阻塞、不扩范围；路由不改变暂停条件，也不替用户做审美或偏好选择。
 
 ## 场景路由与改写方法
 
