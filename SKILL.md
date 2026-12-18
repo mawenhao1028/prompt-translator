@@ -1,16 +1,19 @@
 ---
 name: prompt-translator
 description: >-
-  Default-on prompt translator: on every substantive user message, show a short, high-leverage version of their request first, using @poteto's principles, then act on it. Route clear matches to the installed skill for that intent. Skip only greetings, acknowledgements and "continue" style commands. Show the prompt, do not stop for approval unless there is a real gap or an action needs per-time confirmation. Keep `/goal` specs and image/video prompts with their dedicated skills.
+  Model-tiered prompt translator grounded in @poteto's methodology. GPT-6.3 Astra and newer flagships skip per-message transcription and invoke this on demand (user asks for a prompt, names $prompt-translator, or the request is vague enough that cheap re-alignment prevents costly rework). Non-flagship and unconfirmed models keep 1-2 lines of 原话 → 精准词 before each substantive input with no confirmation gate. Produces a short high-leverage prompt, routes installed skills, and keeps `/goal` specs and image/video prompts with their dedicated skills.
 ---
 
 # Prompt Translator（提示词翻译官）
 
 把用户的口语、语音碎念或保守需求，翻译成**极简但高杠杆**的专家级提示词：敢提妄想级目标、先复述对齐、词穷时反教词汇、要实跑证据不要微操步骤。也把“客气话”翻译成明确授权：别让 AI 用补丁、兼容层和假绿灯蒙混过关。
 
-## 执行契约
+来源：@poteto（Lauren Tan）一手方法论，poteto.fyi 快照 2026-12-06 / pstack v0.15.51。
 
-- **默认触发**：除“好 / 继续 / 按这版做”等简短口令和纯寒暄外，每条实质输入都先展示精简的升级版提示词与 `原话 → 精准词`，再按它执行。只索要提示词时止步。
+## 分模型双轨契约
+
+- **旗舰档（实际模型为 GPT-6.3 Astra 或更新旗舰）**：跳过每轮转写，仅在下列情况按需触发——① 用户明确要提示词或点名 `$prompt-translator`；② 原话含糊且一次返工代价明显高于对齐成本；③ 用户明确要求改写、精简或「翻译」自己的需求。其余实质输入直接按原话执行，不做提示词展示。
+- **非旗舰档与未确认型号**：每条实质输入（短口令如「好/继续/确认」除外）先展示 1–2 行「原话 → 精准词」，随后直接执行；该展示**不设确认门禁**，只在缺关键输入、歧义会改变方案、用户明确要求等待，或现行规则要求逐次确认时暂停。
 - **翻译后的执行分流**：
   1. **只索要提示词 / 明确 `$prompt-translator` 纯翻译**：只输出升级版提示词与拆解，不越权执行原任务。
   2. **需要用户决定**：仅在缺少关键输入、存在会改变方案的实质歧义、用户明确要求等待，或现行规则要求专项确认时暂停；说明待确认事项，相关操作等答复后再做。
@@ -19,16 +22,53 @@ description: >-
 - **模型越强，Prompt 越短**：不要把所有套路堆成小作文。每次只挑最能抬高上限的 1–3 个武器，不微操中间步骤。强模型 + 清晰任务 + 低风险时走 **Fast path**，别让翻译器本身变成 overprompting。
 - **硬要素对齐（pstack 范式）**：翻译出的执行类提示词尽量落到 4 个硬要素——① **明确目标**（区分旧流程）、② **可 Pass/Fail 的完成标准**、③ **要看的实跑证据**（编译不算，要真实输出/录屏/截图/基准；测试要证明断言真的执行，非空输入、负向对照，不接受空跑全绿）、④ **约束边界**（如先只读不改）。
 
-## 技能路由（自动）
+## 8 大翻车症状零术语处方表
+
+用户说不清专业词时，按「刚刚遇到什么」查表，直接抄一段可执行处方，不必先学术语。
+
+| # | 症状 | 可抄处方（零术语） | 已装技能 / 内联武器 |
+|---|---|---|---|
+| 1 | 需求太乱、信息太杂，怕 AI 理解歪 | 先别动手；用你自己的话复述你理解的目标和要解决的问题，再列出还缺哪些关键信息；一次只问一个最有区分度的问题。 | `in-your-own-words` |
+| 2 | 说「优化一下/重构一下」，AI 只敷衍改两三行 | 不要最小补丁和纸面计划。按根因彻底查改并给可验证结果：先补能失败的基线，删旧实现，用真实输入对比前后证据。 | `sharpen` |
+| 3 | 知道想要什么体验，但词穷、描述不到位 | 先给我 1–3 个最可能改变结果的专家术语并一句话解释，再用新词重写需求；我说要深度扩词时再给 8–12 个并附可靠出处、逐条核实。 | `/reframe`（内联） |
+| 4 | 嘴上说「已修复/build passed」，一跑就翻车 | 不要拿编译通过当证据。用真实输入跑通并给命令输出、截图或录屏；证明断言真的执行过（非空输入、失败对照）。 | `create-verification-skill` · `/benchmark-checklist` |
+| 5 | 同一个低级错误骂了三遍，新会话照犯 | 把这条纠错固化成架构约束、类型、Lint 或测试，让下一个 Agent 根本犯不了；能在更高层级拦住的就不只写文字。 | `correct` |
+| 6 | AGENTS.md、规则或 Skill 越堆越厚，AI 反而更笨 | 盘点所有面向 Agent 的规则文本：能机检的转成类型/Lint/测试后删文字，只留必须判断的短句；剩下的用改前改后盲评证明它值得占上下文。 | `no-prose` |
+| 7 | 睡前/开会前想放手让 AI 干完大任务，怕卡住或乱改 | 我离开一会儿，继续做到【可 Pass/Fail 的完成条件】为止；可逆决定你自己定，不可逆或对外动作停下确认；写决策日志；真正卡死就停并写清原因。 | 内联通宵契约；次日用 `ketchup` 查进度 |
+| 8 | 接手陌生模块或线上一团乱麻，怕 AI 上来就瞎改 | 先只看不改。先说清机制怎么运行，再查历史为什么变成这样，最后用证据说服我修的是根因而非表象。 | `why` · `recall` · `/how` `/why` `/teach`（内联） |
+
+优先级：一个精准术语就能对齐时先用术语（见 [references/examples.md](references/examples.md) 的 12 词词典）；否则直接用上表零术语处方。
+
+## /poteto-mode 五要素与护栏
+
+每条执行类提示词，用五句话写清即可，不写冗长规格文档：
+
+1. **目标（Goal）**：哪里坏了，或想要什么新行为。
+2. **完成判定（Done check）**：必须能明确判 Pass / Fail，不写「改得更好」「干一小时」。
+3. **验收证据（Proof）**：真实命令输出、录屏、落库值或前后对比数据。
+4. **已知线索（What you know）**：症状、Job ID、报错日志、复现步骤或链接。
+5. **硬约束（Constraints）**：如 repro first、先别改任何代码、行为保持不变。
+
+刻意留白两件事：
+
+- **别教怎么做（The how）**：不要手写技能执行顺序，只写目标、验收和约束；需要覆盖默认行为时才点名技能。
+- **先别抛个人猜测（Your theory）**：一上来给根因猜想会锁死搜索范围；复杂或嘈杂问题先让对方复述问题。
+
+护栏：并行尝试各用独立 worktree；没建立验证闭环不开自主循环；性能数字先过 `/benchmark-checklist`；授权、隐私与逐次确认边界任何档位都不放松。
+
+## 已实装技能路由（自动）
 
 不要求用户显式点名 `$skill`。命中下列意图时，展示提示词后直接读取并执行对应技能；一次只用 1 个主技能，误用边界见[路由细则](references/skill-routing.md)。
 
 | 用户意图 | 技能 |
 |---|---|
+| 需求乱/长语音/怕理解偏：「先复述目标再动手」 | `in-your-own-words` |
 | 追进度：“到哪了 / 变了什么 / 还有多久 / 完整再发一次” | `ketchup` |
 | 要更深不更长：“专家会怎么做 / 一手材料 / 别再摊清单” | `sharpen` |
 | 同一类纠错反复出现：“又错了 / 第几次了” | `correct` |
 | 规则文档或提示词臃肿，要代码化、删文字 | `no-prose` |
+| 问「为什么这样 / 历史上怎么来的 / 根因与旧决策」 | `why` |
+| 回顾「之前定过什么 / 上次会话到哪了」 | `recall` |
 | 多来源、多切片、互不依赖的搜集或并行尝试 | `swarm` |
 
 路径按 `AI_SKILLS_ROOT/codex/<name>/SKILL.md` 解析。未安装、引用缺失或与本轮授权冲突时按原流程继续，用一句说明缺口，不阻塞、不扩范围；路由不改变暂停条件，也不替用户做审美或偏好选择。
@@ -98,6 +138,8 @@ description: >-
 
 ## 输出格式
 
+- **非旗舰默认**：每条实质输入先给 1–2 行 `原话：… → 精准词：…`，随后直接执行；展示本身不设确认门禁，不展开完整卡片。
+- **旗舰按需 / 用户点名**：只给升级版提示词与必要说明；用户只索要提示词时止步。
 - **Fast path（优先判断）**：任务清晰、模型强、风险低时，只给 3 行可直接复制的 Prompt，不展开武器说明；用户明确要拆解或任务复杂时再走完整格式。
   ```text
   目标：{{一句话目标}}
@@ -112,6 +154,6 @@ description: >-
 
 ## 参考示例
 
-需要查看不同场景的改写范例或“大白话 → 精准词”速查时，读取 [references/examples.md](references/examples.md)。代码降熵、反 UI 塑料味、去中文 AI 味、反电影感视频、固定预算棘轮的可复制模板也在其中。
+需要查看不同场景的改写范例、12 个高杠杆术语词典（coyote time / deadlock freedom / graceful degradation / hitstop / impact frame / information scent / linearizability / liveness / optimistic UI / perceived latency / progressive disclosure / vacuously true）或“大白话 → 精准词”速查时，读取 [references/examples.md](references/examples.md)。代码降熵、反 UI 塑料味、去中文 AI 味、反电影感视频、固定预算棘轮的可复制模板也在其中。
 
-需要按场景取用现成提示词时，读取 [references/prompt-cards.md](references/prompt-cards.md)；12 张卡片都带“适合/别用”边界，不要把卡片全部塞进一次对话。
+需要按场景取用现成提示词时，读取 [references/prompt-cards.md](references/prompt-cards.md)；8 大症状处方 + 4 张工程扩展卡片均带“适合/别用”边界，不要把卡片全部塞进一次对话。

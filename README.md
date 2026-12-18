@@ -4,7 +4,7 @@
 
 <a id="english"></a>
 
-An open-source Codex Skill that compiles plain, vague, or overly modest requests into **short, high-leverage AI prompts** before execution.
+An open-source Codex Skill that compiles plain, vague, or overly modest requests into **short, high-leverage AI prompts**. Model-tiered: flagship models (GPT-6.3 Astra and newer) invoke it on demand; non-flagship or unconfirmed models start each substantive input with a 1-2 line `原话 → 精准词` display and proceed directly, with no confirmation gate.
 
 > **Credits & Attribution**  
 > This skill is built directly from the prompting philosophy and practical techniques shared by **[@poteto](https://x.com/poteto) (Lauren / 土豆姐)**—including ambitious root-cause goals, plain-language restate gates, `/reframe`, `/sharpen`, the 4-element `pstack` prompt format, prototyping-as-planning, and treating your codebase (not long prose rules) as memory.  
@@ -14,7 +14,7 @@ An open-source Codex Skill that compiles plain, vague, or overly modest requests
 
 When we talk to AI casually ("just make a quick fix", "check if this looks okay", "write it in more detail"), AI often responds with fragile band-aid patches or bloated, shallow answers.
 
-`prompt-translator` acts as a lightweight pre-compiler for your words: before answering or editing, it upgrades your plain request into a crisp, high-leverage prompt and shows a short `Plain Words -> Precise Terms` mapping so you build sharper prompting vocabulary over time.
+`prompt-translator` acts as a lightweight compiler for your words: it upgrades a plain request into a crisp, high-leverage prompt and shows a short `Plain Words -> Precise Terms` mapping so you build sharper prompting vocabulary over time. Flagship models skip per-message transcription and trigger it on demand; non-flagship/unconfirmed models keep the default 1–2 line display before each substantive input without turning it into a confirmation gate.
 
 ## Core Mechanisms (12 Weapons + 4 Hard Elements)
 
@@ -35,13 +35,19 @@ For each input, the skill selects only the **1–3 highest-leverage techniques**
 
 **Fast path**: when the request is clear, the model is strong, and risk is low, skip the full twelve-weapon breakdown and emit a three-line prompt: **Goal / Verification / Boundary**. This keeps the translator from becoming the overprompting it is meant to prevent.
 
+## Trigger Policy (Dual-Track)
+
+- **Flagship (GPT-6.3 Astra and newer)**: no per-message transcription. Trigger only when the user asks for a prompt, names `$prompt-translator`, or the request is vague enough that a cheap re-alignment prevents costly rework.
+- **Non-flagship / unconfirmed models**: start each substantive input with a compact 1-2 line `原话 → 精准词` mapping, then execute directly. The display is not a confirmation gate; pause only for a missing key input, plan-changing ambiguity, an explicit wait request, or required per-time confirmation.
+- **8 symptom prescriptions + 4 engineering extensions**: see `references/prompt-cards.md` for zero-jargon prescriptions, and `references/examples.md` for the 12 high-leverage terms (`coyote time`, `deadlock freedom`, `graceful degradation`, `hitstop`, `impact frame`, `information scent`, `linearizability`, `liveness`, `optimistic UI`, `perceived latency`, `progressive disclosure`, `vacuously true`).
+
 ## Repository Structure
 
-- `SKILL.md` — Core skill instructions, always-on pre-translator contract, and routing rules
-- `references/examples.md` — Before/after prompt translations and a `Plain Words -> Precise Terms` cheat sheet
-- `references/prompt-cards.md` — Twelve scene cards with “use / don't use” boundaries
+- `SKILL.md` — Core skill instructions, dual-track contract, symptom table, five-element `/poteto-mode` guardrails, and routing rules
+- `references/examples.md` — Before/after prompt translations, a `Plain Words -> Precise Terms` cheat sheet, and the 12-term glossary
+- `references/prompt-cards.md` — Eight symptom prescriptions plus four engineering extension cards with “use / don't use” boundaries
 - `references/weapon-details.md` — Full rewrites and boundaries for the lower-frequency weapons (5, 6, 8, 9, 11, 12)
-- `references/skill-routing.md` — Automatic intent routing to the installed `ketchup` / `sharpen` / `correct` / `no-prose` / `swarm` skills, with false-positive boundaries
+- `references/skill-routing.md` — Automatic intent routing to the installed `in-your-own-words` / `ketchup` / `sharpen` / `correct` / `no-prose` / `why` / `recall` / `swarm` skills, with false-positive boundaries
 - `references/instruction-ablation.md` — Template for auditing agent-facing text and running the instruction ablation
 - `references/ratchet-loop.md` — Fixed-budget Git ratchet template with evaluator audit and rollback safety
 - `agents/openai.yaml` — Codex UI metadata and implicit-invocation policy
@@ -56,9 +62,9 @@ git clone https://github.com/mawenhao1028/prompt-translator.git "${CODEX_HOME:-$
 
 Start a new session and invoke `$prompt-translator`, or let Codex trigger it automatically when you ask to rewrite or upgrade a prompt.
 
-### Option 2: Always-On Pre-Translator (Every Substantive Message)
+### Option 2: Default Pre-Translator for Non-Flagship Models (Every Substantive Message)
 
-If you want every substantive message to pass through `prompt-translator` visibly before execution, add a routing line to your global `AGENTS.md`:
+On non-flagship or unconfirmed models, add this routing line to your global `AGENTS.md` if you want every substantive message to show a short `原话 → 精准词` mapping before execution (flagship models skip this and use the skill on demand):
 
 ```markdown
 - Prompt pre-translator (always-on, visible): For every substantive user message (excluding short confirmations like "yes/continue/ok"), run it through `prompt-translator` first and visibly display the upgraded prompt plus key `Plain -> Precise` term upgrades before answering or acting. Stop after translating if only a prompt was requested; pause only when a key input is missing, an ambiguity would change the plan, or the rules require confirmation; otherwise proceed directly.
@@ -88,7 +94,7 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 
 很多时候我们知道大概想让 AI 干什么，但说出来的话偏口语、偏保守（例如“帮我小改一下”“看下对不对”“写详细点”），结果 AI 顺手打了创可贴补丁、或者给了又长又浅的废话。
 
-`prompt-translator` 会在你开口后、AI 动手前，先把你的原话“编译”成精准的高杠杆提示词，并附带 `你的大白话 → 精准咒语词` 对照，帮你边用边积累专业表达。
+`prompt-translator` 会把你的原话“编译”成精准的高杠杆提示词，并附带 `你的大白话 → 精准咒语词` 对照，帮你边用边积累专业表达。分模型双轨：旗舰（GPT-6.3 Astra 及更新）跳过每轮转写、按需触发；非旗舰与未确认型号默认每条实质输入先展示 1–2 行「原话 → 精准词」再直接执行，不设确认门禁。
 
 ## 核心机制（十二大武器 + 四硬要素）
 
@@ -111,11 +117,11 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 
 ## 仓库结构
 
-- `SKILL.md` — Skill 主指令、常驻前置契约与十二大武器路由
-- `references/examples.md` — 典型场景改写示范与“大白话 → 精准咒语词”速查表
-- `references/prompt-cards.md` — 12 张场景提示词卡片，含“适合/别用”边界
+- `SKILL.md` — Skill 主指令、分模型双轨契约、8 大症状处方表、`/poteto-mode` 五要素与护栏、已实装路由
+- `references/examples.md` — 典型场景改写示范、“大白话 → 精准咒语词”速查表与 12 个高杠杆术语词典
+- `references/prompt-cards.md` — 8 大症状处方 + 4 张工程扩展卡片，含“适合/别用”边界
 - `references/weapon-details.md` — 低频武器（5、6、8、9、11、12）的完整改写与边界
-- `references/skill-routing.md` — 按意图自动路由到已安装的 `ketchup` / `sharpen` / `correct` / `no-prose` / `swarm`，含误用边界
+- `references/skill-routing.md` — 按意图自动路由到已安装的 `in-your-own-words` / `ketchup` / `sharpen` / `correct` / `no-prose` / `why` / `recall` / `swarm`，含误用边界
 - `references/instruction-ablation.md` — 面向 Agent 的文字审计与指令消融盲评模板
 - `references/ratchet-loop.md` — 固定预算 Git 棘轮模板，含评分器审计与回滚安全
 - `agents/openai.yaml` — Codex UI 元数据与隐式启用策略
@@ -130,9 +136,9 @@ git clone https://github.com/mawenhao1028/prompt-translator.git "${CODEX_HOME:-$
 
 重启或新开会话后，即可通过 `$prompt-translator` 调用，或在需要改写提示词时自动触发。
 
-### 方式二：常驻前置（每一句实质输入都先过一遍翻译器）
+### 方式二：非旗舰模型常驻前置（每一句实质输入都先过一遍翻译器）
 
-如果你希望平时每说一句实质需求，AI 都先显式给出翻译后的提示词再决定确认或执行，可以在你的全局 `AGENTS.md` 中加入一行路由规则：
+如果你在非旗舰或未确认模型上希望每句实质需求都先显示 1–2 行 `原话 → 精准词` 再执行（旗舰档跳过每轮转写、按需触发），可以在全局 `AGENTS.md` 中加入一行路由规则：
 
 ```markdown
 - 提示词翻译前置（常驻显式启用）：除“好/继续/确认”等简短口令外，用户的每一句实质输入都先过一遍 `prompt-translator`，并在回复或动手前显式展示精简的升级版提示词与 `原话 → 精准词`；若只索要提示词则止步；仅在缺关键输入、歧义会改变方案、你要求等待或现行规则要求确认时先停；否则先展示翻译再按该版直接推进。
