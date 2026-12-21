@@ -18,7 +18,7 @@ When we talk to AI casually ("just make a quick fix", "check if this looks okay"
 
 ## Core Mechanisms (12 Weapons + 4 Hard Elements)
 
-For each input, the skill selects only the **1–3 highest-leverage techniques**—keeping prompts short without micromanaging intermediate steps—and converges on the 4-element `pstack` contract (**Clear Goal / Pass-Fail Acceptance Criteria / Runtime Verification Evidence / Scope Boundaries**):
+For each input, the skill selects only the **1–3 highest-leverage techniques**—keeping prompts short without micromanaging intermediate steps—and converges on the 4-element `pstack` contract (**Clear Goal / Pass-Fail Acceptance Criteria / Runtime Verification Evidence / Scope Boundaries**). The goal element folds in three opening questions—what must not change, what acceptance looks like, and what reference/example exists (say so explicitly when there is none; never pass imagination off as a sample). Long-run or autonomous goals add three leader rules: **(5) verify first**—personally run the commands/paths/interfaces named in the brief before trusting them; **(6) name the cheat paths**—write the laziest shortcuts (deleting tests to go green, bending assertions to hit a metric) into the prohibitions; **(7) keep an open-questions list**—park what you cannot decide, keep working on the rest, neither force it nor stall:
 
 1. **Anti-Politeness & Ambitious Goals**: Replace "just gently tweak it, don't touch anything else" with explicit authorization: "You are the long-term owner of this codebase; rewrite to the root cause, do not paper over it with try/catch, special cases, or compatibility layers; delete replaced implementations after migrating callers." Pair 10–100x goals and deletion goals with worktree isolation, behavioral baselines, batch commits, and enforceable boundaries.
 2. **Plain-Language Restate Gate**: For multi-step or ambiguous requests, require the AI to restate your goal, root problem, and workflow in plain language. Pause only when a key input is missing, the ambiguity would change the plan, you asked to wait, or the current rules require confirmation.
@@ -31,7 +31,7 @@ For each input, the skill selects only the **1–3 highest-leverage techniques**
 9. **Fixed-Budget Ratchet Loop**: For script, prompt, crawler, page, or copy optimization, lock a read-only evaluator first (external holdout, hash check, hard floors), allow only one target file to change, and run one falsifiable hypothesis per round. Keep only changes that strictly beat the noise floor; otherwise roll back to the round's base commit. Track `worst_regression`, not just the aggregate score, and stop at a fixed budget.
 10. **Empirical Investigation**: For bugs and unfamiliar systems, require read-only first, the exact files/logs/commands inspected, and an evidence chain for every claim. "Be empirical" is not a substitute for actual access to real data.
 11. **State-Machine Counterexamples**: For orders, payments, permissions and retries, draw every state transition first, then hunt for concrete counterexample paths such as duplicate charges, duplicate notifications or stuck states. Confirm before changing code.
-12. **Long-Run Autonomous Execution**: For batch work or long tuning, define the final completion standard, let the agent make reversible decisions, require one change + one test + one log entry at a time, revert ineffective changes, and end with a plain-language summary of evidence, decisions and risks.
+12. **Long-Run Autonomous Execution**: For batch work or long tuning, define the final completion standard, let the agent make reversible decisions, require one change + one test + one log entry at a time, revert ineffective changes, and end with a plain-language summary of evidence, decisions and risks. Apply the leader rules above: verify named commands/paths first, name cheat paths as prohibitions, and park undecided questions instead of forcing or stalling.
 
 **Fast path**: when the request is clear, the model is strong, and risk is low, skip the full twelve-weapon breakdown and emit a three-line prompt: **Goal / Verification / Boundary**. This keeps the translator from becoming the overprompting it is meant to prevent.
 
@@ -67,7 +67,7 @@ Start a new session and invoke `$prompt-translator`, or let Codex trigger it aut
 On non-flagship or unconfirmed models, add this routing line to your global `AGENTS.md` if you want every substantive message to show a short `原话 → 精准词` mapping before execution (flagship models skip this and use the skill on demand):
 
 ```markdown
-- Prompt pre-translator (always-on, visible): For every substantive user message (excluding short confirmations like "yes/continue/ok"), run it through `prompt-translator` first and visibly display the upgraded prompt plus key `Plain -> Precise` term upgrades before answering or acting. Stop after translating if only a prompt was requested; pause only when a key input is missing, an ambiguity would change the plan, or the rules require confirmation; otherwise proceed directly.
+- Prompt pre-translator (always-on, visible): For every substantive user message (excluding short confirmations like "yes/continue/ok"), run it through `prompt-translator` first and visibly display a compact 1-2 line `Plain -> Precise` mapping before answering or acting. Stop after translating if only a prompt was requested; pause only when a key input is missing, an ambiguity would change the plan, or the rules require confirmation; otherwise proceed directly.
 ```
 
 ## Contributing
@@ -98,7 +98,7 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 
 ## 核心机制（十二大武器 + 四硬要素）
 
-每次只挑最匹配当前语境的 1–3 个武器，保持 Prompt **短小锋利**，不微操中间步骤，尽量收敛到 `pstack` 4 个硬要素（**明确目标 / 可 Pass-Fail 标准 / 要看的实跑证据 / 约束边界**）：
+每次只挑最匹配当前语境的 1–3 个武器，保持 Prompt **短小锋利**，不微操中间步骤，尽量收敛到 `pstack` 4 个硬要素（**明确目标 / 可 Pass-Fail 标准 / 要看的实跑证据 / 约束边界**）。目标项并入开工三问：什么不能动、验收长什么样、参照物/样例是什么（无参照物明说无，不拿想象当样例）。长程/自主目标再加 leader 三条：⑤ **第零问先实测**——任务书里写的命令/路径/接口先亲手跑一遍确认存在，不拿文档当事实；⑥ **反作弊点名**——把最省力的偷懒路径（如删测试让它变绿、改断言凑指标）逐条写进禁止项；⑦ **未知待裁决清单**——拿不准的记下来跳过做别的，不硬闯也不抛锚：
 
 1. **反客气 & 妄想级目标**：把“轻轻修/尽量别动别的”翻译成明确授权：“你是长期 Owner，按根因重写，不要用 try/catch、特判、兼容层糊过去；迁完调用方就删旧实现。”百倍提速、删半代码这类目标要配 worktree、行为基线、分批提交和可执行边界。
 2. **先复述对齐再动手**：长语音或多步骤任务先让 AI 用大白话复述目标与流程；只有缺关键输入、歧义会改变方案、你要求等待或规则要求确认时才停。
@@ -111,9 +111,15 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 9. **固定预算棘轮循环**：优化脚本、提示词、爬虫、页面或文案时，先锁一个只读评分器（外部 holdout、哈希校验、硬底线），只允许一个 target 文件改动；每轮一个可证伪假设，严格超过噪声才保留，否则回滚到本轮 BASE。日志记 `worst_regression`，不只看总分，到固定预算就停。
 10. **实证排查**：Bug 和陌生系统先只读，列出查过的文件、日志、命令和运行结果；每个判断都要有证据。“be empirical” 不能替代真实数据访问。
 11. **状态机反例**：订单、支付、权限和重试先画完整状态流转，再找重复扣款、重复通知、状态卡死等具体反例路径；确认后再改代码。
-12. **长任务自主执行**：批量任务或长调优先定最终完成标准，可逆决定交给 Agent；每次改一处、测一次、记一行日志，无效就撤回，结束给证据、决策和风险总结。
+12. **长任务自主执行**：批量任务或长调优先定最终完成标准，可逆决定交给 Agent；每次改一处、测一次、记一行日志，无效就撤回，结束给证据、决策和风险总结。长程目标套用上面的 leader 三条：第零问先实测、反作弊点名、未知待裁决清单。
 
 **Fast path（强模型三行版）**：任务清晰、模型强、风险低时，不展开十二大武器，只给 `目标 / 验收 / 边界` 三行；避免翻译器本身变成 overprompting。
+
+## 触发策略（双轨）
+
+- **旗舰档（GPT-6.3 Astra 及更新）**：跳过每轮转写，仅在用户明确要提示词、点名 `$prompt-translator`，或原话含糊且一次对齐明显省于返工时触发。
+- **非旗舰 / 未确认型号**：每条实质输入先展示 1–2 行「原话 → 精准词」，随后直接执行；展示不设确认门禁，仅在缺关键输入、歧义会改变方案、用户要求等待或规则要求逐次确认时暂停。
+- **8 大症状处方 + 4 张工程扩展卡**：见 `references/prompt-cards.md` 的零术语处方；12 个高杠杆术语（`coyote time`、`deadlock freedom`、`graceful degradation`、`hitstop`、`impact frame`、`information scent`、`linearizability`、`liveness`、`optimistic UI`、`perceived latency`、`progressive disclosure`、`vacuously true`）见 `references/examples.md`。
 
 ## 仓库结构
 
@@ -141,7 +147,7 @@ git clone https://github.com/mawenhao1028/prompt-translator.git "${CODEX_HOME:-$
 如果你在非旗舰或未确认模型上希望每句实质需求都先显示 1–2 行 `原话 → 精准词` 再执行（旗舰档跳过每轮转写、按需触发），可以在全局 `AGENTS.md` 中加入一行路由规则：
 
 ```markdown
-- 提示词翻译前置（常驻显式启用）：除“好/继续/确认”等简短口令外，用户的每一句实质输入都先过一遍 `prompt-translator`，并在回复或动手前显式展示精简的升级版提示词与 `原话 → 精准词`；若只索要提示词则止步；仅在缺关键输入、歧义会改变方案、你要求等待或现行规则要求确认时先停；否则先展示翻译再按该版直接推进。
+- 提示词翻译前置（常驻显式启用）：除“好/继续/确认”等简短口令外，用户的每一句实质输入都先过一遍 `prompt-translator`，并在回复或动手前显式展示 1–2 行 `原话 → 精准词`；若只索要提示词则止步；仅在缺关键输入、歧义会改变方案、你要求等待或现行规则要求确认时先停；否则展示后直接推进。
 ```
 
 ## 欢迎参与改进
