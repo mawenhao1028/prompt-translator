@@ -76,7 +76,7 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcomeâ
 
 ## License
 
-[MIT](LICENSE)
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)
 
 ---
 
@@ -150,4 +150,4 @@ git clone https://github.com/mawenhao1028/prompt-translator.git "${CODEX_HOME:-$
 
 ## License
 
-[MIT](LICENSE)
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)
