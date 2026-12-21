@@ -39,13 +39,13 @@ For each input, the skill selects only the **1–3 highest-leverage techniques**
 
 - **Flagship (GPT-6.3 Astra and newer)**: no per-message transcription. Trigger only when the user asks for a prompt, names `$prompt-translator`, or the request is vague enough that a cheap re-alignment prevents costly rework.
 - **Non-flagship / unconfirmed models**: start each substantive input with a compact 1-2 line `原话 → 精准词` mapping, then execute directly. The display is not a confirmation gate; pause only for a missing key input, plan-changing ambiguity, an explicit wait request, or required per-time confirmation.
-- **8 symptom prescriptions + 4 engineering extensions**: see `references/prompt-cards.md` for zero-jargon prescriptions, and `references/examples.md` for the 12 high-leverage terms (`coyote time`, `deadlock freedom`, `graceful degradation`, `hitstop`, `impact frame`, `information scent`, `linearizability`, `liveness`, `optimistic UI`, `perceived latency`, `progressive disclosure`, `vacuously true`).
+- **8 symptom prescriptions (plus a Shift Left post-fix card) + 4 engineering extensions**: see `references/prompt-cards.md` for zero-jargon prescriptions, and `references/examples.md` for the 12 high-leverage terms (`coyote time`, `deadlock freedom`, `graceful degradation`, `hitstop`, `impact frame`, `information scent`, `linearizability`, `liveness`, `optimistic UI`, `perceived latency`, `progressive disclosure`, `vacuously true`).
 
 ## Repository Structure
 
 - `SKILL.md` — Core skill instructions, dual-track contract, symptom table, five-element `/poteto-mode` guardrails, and routing rules
 - `references/examples.md` — Before/after prompt translations, a `Plain Words -> Precise Terms` cheat sheet, and the 12-term glossary
-- `references/prompt-cards.md` — Eight symptom prescriptions plus four engineering extension cards with “use / don't use” boundaries
+- `references/prompt-cards.md` — Eight symptom prescriptions (including the Shift Left post-fix card) plus four engineering extension cards with “use / don't use” boundaries
 - `references/weapon-details.md` — Full rewrites and boundaries for the lower-frequency weapons (5, 6, 8, 9, 11, 12)
 - `references/skill-routing.md` — Automatic intent routing to the installed `in-your-own-words` / `ketchup` / `sharpen` / `correct` / `no-prose` / `why` / `recall` / `swarm` skills, with false-positive boundaries
 - `references/instruction-ablation.md` — Template for auditing agent-facing text and running the instruction ablation
@@ -119,13 +119,13 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 
 - **旗舰档（GPT-6.3 Astra 及更新）**：跳过每轮转写，仅在用户明确要提示词、点名 `$prompt-translator`，或原话含糊且一次对齐明显省于返工时触发。
 - **非旗舰 / 未确认型号**：每条实质输入先展示 1–2 行「原话 → 精准词」，随后直接执行；展示不设确认门禁，仅在缺关键输入、歧义会改变方案、用户要求等待或规则要求逐次确认时暂停。
-- **8 大症状处方 + 4 张工程扩展卡**：见 `references/prompt-cards.md` 的零术语处方；12 个高杠杆术语（`coyote time`、`deadlock freedom`、`graceful degradation`、`hitstop`、`impact frame`、`information scent`、`linearizability`、`liveness`、`optimistic UI`、`perceived latency`、`progressive disclosure`、`vacuously true`）见 `references/examples.md`。
+- **8 大症状处方（另含刚修完/Shift Left 卡片）+ 4 张工程扩展卡**：见 `references/prompt-cards.md` 的零术语处方；12 个高杠杆术语（`coyote time`、`deadlock freedom`、`graceful degradation`、`hitstop`、`impact frame`、`information scent`、`linearizability`、`liveness`、`optimistic UI`、`perceived latency`、`progressive disclosure`、`vacuously true`）见 `references/examples.md`。
 
 ## 仓库结构
 
 - `SKILL.md` — Skill 主指令、分模型双轨契约、8 大症状处方表、`/poteto-mode` 五要素与护栏、已实装路由
 - `references/examples.md` — 典型场景改写示范、“大白话 → 精准咒语词”速查表与 12 个高杠杆术语词典
-- `references/prompt-cards.md` — 8 大症状处方 + 4 张工程扩展卡片，含“适合/别用”边界
+- `references/prompt-cards.md` — 8 大症状处方（另含刚修完/Shift Left 卡片）+ 4 张工程扩展卡片，含“适合/别用”边界
 - `references/weapon-details.md` — 低频武器（5、6、8、9、11、12）的完整改写与边界
 - `references/skill-routing.md` — 按意图自动路由到已安装的 `in-your-own-words` / `ketchup` / `sharpen` / `correct` / `no-prose` / `why` / `recall` / `swarm`，含误用边界
 - `references/instruction-ablation.md` — 面向 Agent 的文字审计与指令消融盲评模板

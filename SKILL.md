@@ -32,7 +32,7 @@ description: >-
 | 2 | 说「优化一下/重构一下」，AI 只敷衍改两三行 | 不要最小补丁和纸面计划。按根因彻底查改并给可验证结果：先补能失败的基线，删旧实现，用真实输入对比前后证据。 | `sharpen` |
 | 3 | 知道想要什么体验，但词穷、描述不到位 | 先给我 1–3 个最可能改变结果的专家术语并一句话解释，再用新词重写需求；我说要深度扩词时再给 8–12 个并附可靠出处、逐条核实。 | `/reframe`（内联） |
 | 4 | 嘴上说「已修复/build passed」，一跑就翻车 | 不要拿编译通过当证据。用真实输入跑通并给命令输出、截图或录屏；证明断言真的执行过（非空输入、失败对照）。 | `create-verification-skill` · `/benchmark-checklist` |
-| 5 | 同一个低级错误骂了三遍，新会话照犯 | 把这条纠错固化成架构约束、类型、Lint 或测试，让下一个 Agent 根本犯不了；能在更高层级拦住的就不只写文字。 | `correct` |
+| 5 | 同一个低级错误反复出现，或刚手动修完/刚吐槽完想趁热前移 | 先回看刚才为什么写歪（规则漏了、规则没被读到，还是缺 Linter/测试/验证）；按最高可行层级补最小一处（改现有规则 > 架构/类型 > Lint/CI > 测试 > 新写文字规则）。同一类错误反复出现再做全量归类，不为一次笔误堆规则。 | `correct`（含 Shift Left 轻量版） |
 | 6 | AGENTS.md、规则或 Skill 越堆越厚，AI 反而更笨 | 盘点所有面向 Agent 的规则文本：能机检的转成类型/Lint/测试后删文字，只留必须判断的短句；剩下的用改前改后盲评证明它值得占上下文。 | `no-prose` |
 | 7 | 睡前/开会前想放手让 AI 干完大任务，怕卡住或乱改 | 我离开一会儿，继续做到【可 Pass/Fail 的完成条件】为止；可逆决定你自己定，不可逆或对外动作停下确认；写决策日志；真正卡死就停并写清原因。 | 内联通宵契约；次日用 `ketchup` 查进度 |
 | 8 | 接手陌生模块或线上一团乱麻，怕 AI 上来就瞎改 | 先只看不改。先说清机制怎么运行，再查历史为什么变成这样，最后用证据说服我修的是根因而非表象。 | `why` · `recall` · `/how` `/why` `/teach`（内联） |
@@ -126,6 +126,8 @@ description: >-
 
 12. **长任务自主执行**（离开一会儿/批量迁移/长调优）— 做到最终完成标准，可逆自决、不可逆先确认，逐次改动+测试+记录，结束给证据与风险总结；详见[武器详情](references/weapon-details.md#12-长任务自主执行)。
 
+13. **Shift Left（刚修完 / 刚吐槽完）**— 刚手动改完或刚吐槽完 AI 写歪，趁上下文还在让它回看原因，按最高可行层级补最小约束（改现有规则 > 架构/类型 > Lint/CI > 测试 > 新写文字规则）；只针对已发生的错误，不为一次性笔误堆规则。详见[卡片 5b](references/prompt-cards.md)与[武器详情](references/weapon-details.md#15-correct借-pstack)。
+
 ## pstack 借用触发词（只借命令面）
 
 打出命令或命中信号即执行，细节见[武器详情](references/weapon-details.md)；硬规矩优先。13、15 已装真实 Skill，按上节自动路由，这里只留命令别名；其余三条为内联提示词。
@@ -156,4 +158,4 @@ description: >-
 
 需要查看不同场景的改写范例、12 个高杠杆术语词典（coyote time / deadlock freedom / graceful degradation / hitstop / impact frame / information scent / linearizability / liveness / optimistic UI / perceived latency / progressive disclosure / vacuously true）或“大白话 → 精准词”速查时，读取 [references/examples.md](references/examples.md)。代码降熵、反 UI 塑料味、去中文 AI 味、反电影感视频、固定预算棘轮的可复制模板也在其中。
 
-需要按场景取用现成提示词时，读取 [references/prompt-cards.md](references/prompt-cards.md)；8 大症状处方 + 4 张工程扩展卡片均带“适合/别用”边界，不要把卡片全部塞进一次对话。
+需要按场景取用现成提示词时，读取 [references/prompt-cards.md](references/prompt-cards.md)；8 大症状处方（另含刚修完/Shift Left 的 5b 卡片）+ 4 张工程扩展卡片均带“适合/别用”边界，不要把卡片全部塞进一次对话。
