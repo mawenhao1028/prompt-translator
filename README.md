@@ -20,13 +20,13 @@ When we talk to AI casually ("just make a quick fix", "check if this looks okay"
 
 For each input, the skill selects only the **1–3 highest-leverage techniques**—keeping prompts short without micromanaging intermediate steps—and converges on the 4-element `pstack` contract (**Clear Goal / Pass-Fail Acceptance Criteria / Runtime Verification Evidence / Scope Boundaries**). The goal element folds in three opening questions—what must not change, what acceptance looks like, and what reference/example exists (say so explicitly when there is none; never pass imagination off as a sample). Long-run or autonomous goals add three leader rules: **(5) verify first**—personally run the commands/paths/interfaces named in the brief before trusting them; **(6) name the cheat paths**—write the laziest shortcuts (deleting tests to go green, bending assertions to hit a metric) into the prohibitions; **(7) keep an open-questions list**—park what you cannot decide, keep working on the rest, neither force it nor stall:
 
-1. **Anti-Politeness & Ambitious Goals**: Replace "just gently tweak it, don't touch anything else" with explicit authorization: "You are the long-term owner of this codebase; rewrite to the root cause, do not paper over it with try/catch, special cases, or compatibility layers; delete replaced implementations after migrating callers." Pair 10–100x goals and deletion goals with worktree isolation, behavioral baselines, batch commits, and enforceable boundaries.
+1. **Anti-Politeness & Ambitious Goals**: Replace "just gently tweak it, don't touch anything else" with explicit authorization: "You are the long-term owner of this codebase; rewrite to the root cause, do not paper over it with try/catch, special cases, or compatibility layers; confirm before deleting replaced implementations." Pair 10–100x goals and deletion goals with worktree isolation, behavioral baselines, a separate commit per batch, and enforceable boundaries.
 2. **Plain-Language Restate Gate**: For multi-step or ambiguous requests, require the AI to restate your goal, root problem, and workflow in plain language. Pause only when a key input is missing, the ambiguity would change the plan, you asked to wait, or the current rules require confirmation.
 3. **`/reframe`, Term-First & Guided Interview**: When one precise term can align the task, lead with that term (`coyote time`, `vacuously true`, `Deletion Test`); otherwise give 1–3 expert terms first, and expand to 8–12 with verified sources only when you confirm a deep reframe. Adjacent-domain techniques and one-question-at-a-time interviews remain optional.
 4. **`/sharpen` 4-Step Deepening**: Make the task deeper rather than wider by asking what top domain experts would do that you didn't ask, which raw primary sources to inspect, which concrete tools/methods they use, and what objective third-party evidence proves correctness.
 5. **Prototyping as Planning**: Instead of endless abstract plan reviews without code, build 2–3 minimal runnable prototypes in parallel and let real benchmark/experiment outputs decide.
 6. **Bare-Run First**: When starting from zero, remind against over-scaffolding with heavy templates/rules upfront—run plain prompts first to observe real failure modes, then codify repeated failures into deterministic checks or a minimal skill.
-7. **Make Rules Earn Their Context**: When `AGENTS.md`, skills, or spec docs keep growing, inventory every rule and convert mechanically checkable claims into types, lints, or tests before deleting the prose. Keep only irreducible judgment calls, and decide what survives with a pre-registered blinded ablation across full, domain-only, and minimal-root instruction sets.
+7. **Make Rules Earn Their Context**: When `AGENTS.md`, skills, or spec docs keep growing, inventory every rule and convert mechanically checkable claims into types, lints, or tests then delete the prose only after approval. Keep only irreducible judgment calls, and decide what survives with a pre-registered blinded ablation across full, domain-only, and minimal-root instruction sets.
 8. **Anti-AI-Slop Negative Constraints**: For UI, writing, and video, specify what to remove, not just what to add: drop unnecessary secondary labels and let layout explain itself; ban adverbial padding and template skeletons in Chinese prose; say "no cinematic look, no color grading, shoot it like a neighbor's phone" before writing the shot list. Verify with before/after samples, not adjectives.
 9. **Fixed-Budget Ratchet Loop**: For script, prompt, crawler, page, or copy optimization, lock a read-only evaluator first (external holdout, hash check, hard floors), allow only one target file to change, and run one falsifiable hypothesis per round. Keep only changes that strictly beat the noise floor; otherwise roll back to the round's base commit. Track `worst_regression`, not just the aggregate score, and stop at a fixed budget.
 10. **Empirical Investigation**: For bugs and unfamiliar systems, require read-only first, the exact files/logs/commands inspected, and an evidence chain for every claim. "Be empirical" is not a substitute for actual access to real data.
@@ -39,13 +39,15 @@ For each input, the skill selects only the **1–3 highest-leverage techniques**
 
 - **Flagship (GPT-6.3 Astra and newer)**: act directly on clear, low-risk requests. For material ambiguity or high rework risk, give a copyable prompt and ask the most discriminating question. Wait before taking affected actions and continue authorized work that does not depend on the answer. Prompt requests, explicit invocation, and matching [analysis patterns](references/analysis-prompts.md) remain available.
 - **Non-flagship / unconfirmed models**: start each substantive input with a 1–2 line `原话 → 精准词` mapping. For research or analysis requests, add a full copyable prompt. Ask one focused question only when ambiguity could change the result and wait before affected actions. Otherwise proceed directly, subject to the existing rules on missing key inputs, explicit wait requests, and required confirmation.
-- **8 symptom prescriptions (plus a Shift Left post-fix card) + 4 engineering extensions**: see `references/prompt-cards.md` for zero-jargon prescriptions, and `references/examples.md` for the 12 high-leverage terms (`coyote time`, `deadlock freedom`, `graceful degradation`, `hitstop`, `impact frame`, `information scent`, `linearizability`, `liveness`, `optimistic UI`, `perceived latency`, `progressive disclosure`, `vacuously true`).
+- **8 symptom prescriptions (plus a Shift Left post-fix card) + four engineering extensions + three workflow guardrail cards (13-15)**: see `references/prompt-cards.md` for zero-jargon prescriptions, and `references/examples.md` for the 12 high-leverage terms (`coyote time`, `deadlock freedom`, `graceful degradation`, `hitstop`, `impact frame`, `information scent`, `linearizability`, `liveness`, `optimistic UI`, `perceived latency`, `progressive disclosure`, `vacuously true`).
+
+Put the applicable checks and approval limits inside the copyable prompt. Before any deletion or major rework (including bulk deletion of photos, files, or records), an independent opponent who did not take part in the original proposal must prove why the plan or each deletion item does not hold first; keep unproven deletion candidates. Local spelling or wording edits that touch no deletion, publishing, privacy, or external writes get no confirmation gate and need no three-limit block. Only when a task may touch irreversible actions, privacy restrictions, or external writes, write the applicable limits into the prompt body and every short variant (login-save fixes state all three). Bug-fix prompts also require real before/after evidence; spelling or wording edits do not.
 
 ## Repository Structure
 
 - `SKILL.md` — Core skill instructions, dual-track contract, symptom table, five-element `/poteto-mode` guardrails, and routing rules
 - `references/examples.md` — Before/after prompt translations, a `Plain Words -> Precise Terms` cheat sheet, and the 12-term glossary
-- `references/prompt-cards.md` — Eight symptom prescriptions (including the Shift Left post-fix card) plus four engineering extension cards with “use / don't use” boundaries
+- `references/prompt-cards.md` — Eight symptom prescriptions (including the Shift Left post-fix card) plus four engineering extension cards and three workflow guardrail cards (adversarial retention proof, bulk-close/delete preview and pre-execution recheck, two-round optimization stop) with “use / don't use” boundaries
 - `references/analysis-prompts.md` — Ten adversarial analysis prompts with follow-up questions, “use / don't use” boundaries, and the 5→4→1→6→10 combo
 - `references/weapon-details.md` — Full rewrites and boundaries for the lower-frequency weapons (5, 6, 8, 9, 11, 12)
 - `references/skill-routing.md` — Automatic intent routing to the installed `in-your-own-words` / `ketchup` / `sharpen` / `correct` / `no-prose` / `why` / `recall` / `swarm` skills, with false-positive boundaries
@@ -101,13 +103,13 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 
 每次只挑最匹配当前语境的 1–3 个武器，保持 Prompt **短小锋利**，不微操中间步骤，尽量收敛到 `pstack` 4 个硬要素（**明确目标 / 可 Pass-Fail 标准 / 要看的实跑证据 / 约束边界**）。目标项并入开工三问：什么不能动、验收长什么样、参照物/样例是什么（无参照物明说无，不拿想象当样例）。长程/自主目标再加 leader 三条：⑤ **第零问先实测**——任务书里写的命令/路径/接口先亲手跑一遍确认存在，不拿文档当事实；⑥ **反作弊点名**——把最省力的偷懒路径（如删测试让它变绿、改断言凑指标）逐条写进禁止项；⑦ **未知待裁决清单**——拿不准的记下来跳过做别的，不硬闯也不抛锚：
 
-1. **反客气 & 妄想级目标**：把“轻轻修/尽量别动别的”翻译成明确授权：“你是长期 Owner，按根因重写，不要用 try/catch、特判、兼容层糊过去；迁完调用方就删旧实现。”百倍提速、删半代码这类目标要配 worktree、行为基线、分批提交和可执行边界。
+1. **反客气 & 妄想级目标**：把“轻轻修/尽量别动别的”翻译成明确授权：“你是长期 Owner，按根因重写，不要用 try/catch、特判、兼容层糊过去；删旧实现前先确认。”百倍提速、删半代码这类目标要配 worktree、行为基线、分批提交和可执行边界。
 2. **先复述对齐再动手**：长语音或多步骤任务先让 AI 用大白话复述目标与流程；只有缺关键输入、歧义会改变方案、你要求等待或规则要求确认时才停。
 3. **词穷 `/reframe`、术语先行 & 反向采访**：一个精准术语能对齐就先给一个（`coyote time`、`vacuously true`、`Deletion Test`）；否则先给 1–3 个，确认要深度扩词后再索要 8–12 个专家术语（附来源并逐条核实），邻近学科解法与一次一问的反向采访按需使用。
 4. **深度 `/sharpen` 四步重写**：追问“专家会做但我没问的事、最原始一手材料、具体方法工具、第三方客观证据”，变深不摊大。
 5. **原型即规划**：纠结无代码的抽象方案时，直接改为并行写 2–3 个可运行原型，跑实验对比拍板。
 6. **先裸跑观察**：从零起步时提醒先用朴素提示词裸跑，观察真实翻车模式后再固化规则，不迷信大而全模板。
-7. **规则要挣到上下文**：`AGENTS.md`、Skill、规格文档越堆越多时先盘点，能机检的转成类型、Lint 或测试后删掉文字，只留不可替代的简短判断；剩下文字用预注册的盲评消融（全量 / 仅领域 / 最小根指令三组）决定去留。
+7. **规则要挣到上下文**：`AGENTS.md`、Skill、规格文档越堆越多时先盘点，能机检的转成类型、Lint 或测试，经确认后删掉文字，只留不可替代的简短判断；剩下文字用预注册的盲评消融（全量 / 仅领域 / 最小根指令三组）决定去留。
 8. **反 AI 味负向约束**：UI、写作、视频不要只说“好看/自然/高级”，要写清删什么：UI 删多余副标题和说明卡，让排版自己解释；中文禁程度/方式状语和模板骨架；视频先写“不要电影感、不要调色、像邻居手机随手拍”，再给逐秒分镜。验收看改前/改后样本，不看形容词。
 9. **固定预算棘轮循环**：优化脚本、提示词、爬虫、页面或文案时，先锁一个只读评分器（外部 holdout、哈希校验、硬底线），只允许一个 target 文件改动；每轮一个可证伪假设，严格超过噪声才保留，否则回滚到本轮 BASE。日志记 `worst_regression`，不只看总分，到固定预算就停。
 10. **实证排查**：Bug 和陌生系统先只读，列出查过的文件、日志、命令和运行结果；每个判断都要有证据。“be empirical” 不能替代真实数据访问。
@@ -120,13 +122,15 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 
 - **旗舰档（GPT-6.3 Astra 及更新）**：清晰低风险任务直接做。遇到实质歧义或高返工风险，先给可复制的精准提示词，问一个最有区分度的问题。等答复再做受影响的动作，可继续无依赖的已授权工作。用户索要提示词、点名 `$prompt-translator` 或命中[分析式](references/analysis-prompts.md)时也可调用。
 - **非旗舰 / 未确认型号**：每条实质输入先展示 1–2 行「原话 → 精准词」。研究或分析请求再给完整可复制的精准提示词；仅在歧义影响结果时问一个最有区分度的问题，等答复再做受影响的动作。无此歧义时直接执行，缺关键输入、用户要求等待与逐次确认照旧。
-- **8 大症状处方（另含刚修完/Shift Left 卡片）+ 4 张工程扩展卡**：见 `references/prompt-cards.md` 的零术语处方；12 个高杠杆术语（`coyote time`、`deadlock freedom`、`graceful degradation`、`hitstop`、`impact frame`、`information scent`、`linearizability`、`liveness`、`optimistic UI`、`perceived latency`、`progressive disclosure`、`vacuously true`）见 `references/examples.md`。
+- **8 大症状处方（另含刚修完/Shift Left 卡片）+ 4 张工程扩展卡 + 3 张流程护栏卡（13–15）**：见 `references/prompt-cards.md` 的零术语处方；12 个高杠杆术语（`coyote time`、`deadlock freedom`、`graceful degradation`、`hitstop`、`impact frame`、`information scent`、`linearizability`、`liveness`、`optimistic UI`、`perceived latency`、`progressive disclosure`、`vacuously true`）见 `references/examples.md`。
+
+把适用的验证和确认边界写进可复制的提示词。删除或大改（含照片、文件、记录等批量删除）之前，先由未参与原方案的独立反方逐项证明方案或删除项不成立，证明不了可删的先保留。只改本地文字、不涉及删除、发布、隐私或外部写入的拼写/措辞修正，不加确认门禁，也不要求写三条边界；只有任务可能触及不可逆动作、隐私限制或外部写入时，才把对应边界写进正文和短版（登录保存这类修复三条都写）。修复类另要实跑并给修前修后证据；改拼写、措辞不加。
 
 ## 仓库结构
 
 - `SKILL.md` — Skill 主指令、分模型双轨契约、8 大症状处方表、`/poteto-mode` 五要素与护栏、已实装路由
 - `references/examples.md` — 典型场景改写示范、“大白话 → 精准咒语词”速查表与 12 个高杠杆术语词典
-- `references/prompt-cards.md` — 8 大症状处方（另含刚修完/Shift Left 卡片）+ 4 张工程扩展卡片，含“适合/别用”边界
+- `references/prompt-cards.md` — 8 大症状处方（另含刚修完/Shift Left 卡片）+ 4 张工程扩展卡片 + 3 张流程护栏卡（独立反方证明保留、批量删关预览与执行前复核、优化两轮无收益即停），含“适合/别用”边界
 - `references/analysis-prompts.md` — 对抗性分析与决策 10 式，含追问、适合/别用边界与 5→4→1→6→10 连招
 - `references/weapon-details.md` — 低频武器（5、6、8、9、11、12）的完整改写与边界
 - `references/skill-routing.md` — 按意图自动路由到已安装的 `in-your-own-words` / `ketchup` / `sharpen` / `correct` / `no-prose` / `why` / `recall` / `swarm`，含误用边界
