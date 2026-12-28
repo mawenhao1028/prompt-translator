@@ -15,6 +15,6 @@ jobs:
         with:
           python-version: "3.x"
       - name: Run package tests
-        run: python codex/prompt-translator/scripts/test_check_consistency.py
+        run: python scripts/test_check_consistency.py
       - name: Run package checker
-        run: python codex/prompt-translator/scripts/check_consistency.py
+        run: python scripts/check_consistency.py
