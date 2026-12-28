@@ -1,0 +1,20 @@
+name: Prompt Translator Consistency
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  consistency:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Run package tests
+        run: python codex/prompt-translator/scripts/test_check_consistency.py
+      - name: Run package checker
+        run: python codex/prompt-translator/scripts/check_consistency.py
