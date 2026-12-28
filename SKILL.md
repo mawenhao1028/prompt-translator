@@ -47,7 +47,7 @@ description: >-
 | 7 | 睡前/开会前想放手让 AI 干完大任务，怕卡住或乱改 | 我离开一会儿，继续做到【可 Pass/Fail 的完成条件】为止；可逆决定你自己定，不可逆或对外动作停下确认；写决策日志；真正卡死就停并写清原因。 | 内联通宵契约；次日用 `ketchup` 查进度 |
 | 8 | 接手陌生模块或线上一团乱麻，怕 AI 上来就瞎改 | 先只看不改。先说清机制怎么运行，再查历史为什么变成这样，最后用证据说服我修的是根因而非表象。 | `why` · `recall` · `/how` `/why` `/teach`（内联） |
 
-优先级：一个精准术语就能对齐时先用术语（见 [references/examples.md](references/examples.md) 的 12 词词典）；否则直接用上表零术语处方。
+优先级：一个精准术语就能对齐时先用术语（见 [references/examples.md](references/examples.md) 的 16 词词典）；否则直接用上表零术语处方。查暗坑时优先想末 4 个工程查错词：隐藏底线用 `implicit invariants`，状态乱跳用 `implicit state machines`，关键脚本验收用 `property based testing` / `fuzzing`，每次只挑最对症的 1 个。
 
 ## /poteto-mode 五要素与护栏
 
@@ -182,7 +182,7 @@ description: >-
 
 ## 参考示例
 
-需要查看不同场景的改写范例、12 个高杠杆术语词典（coyote time / deadlock freedom / graceful degradation / hitstop / impact frame / information scent / linearizability / liveness / optimistic UI / perceived latency / progressive disclosure / vacuously true）或“大白话 → 精准词”速查时，读取 [references/examples.md](references/examples.md)。代码降熵、反 UI 塑料味、去中文 AI 味、反电影感视频、固定预算棘轮的可复制模板也在其中。
+需要查看不同场景的改写范例、16 个高杠杆术语词典（原 12 词加 implicit invariants / implicit state machines / property based testing / fuzzing）或“大白话 → 精准词”速查时，读取 [references/examples.md](references/examples.md)。代码降熵、反 UI 塑料味、去中文 AI 味、反电影感视频、固定预算棘轮的可复制模板也在其中。
 
 需要按场景取用现成提示词时，读取 [references/prompt-cards.md](references/prompt-cards.md)；8 大症状处方（另含刚修完/Shift Left 的 5b 卡片）+ 4 张工程扩展卡片 + 3 张流程护栏卡（13–15）均带“适合/别用”边界，不要把卡片全部塞进一次对话。
 
