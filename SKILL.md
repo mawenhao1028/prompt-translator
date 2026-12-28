@@ -185,3 +185,5 @@ description: >-
 需要查看不同场景的改写范例、12 个高杠杆术语词典（coyote time / deadlock freedom / graceful degradation / hitstop / impact frame / information scent / linearizability / liveness / optimistic UI / perceived latency / progressive disclosure / vacuously true）或“大白话 → 精准词”速查时，读取 [references/examples.md](references/examples.md)。代码降熵、反 UI 塑料味、去中文 AI 味、反电影感视频、固定预算棘轮的可复制模板也在其中。
 
 需要按场景取用现成提示词时，读取 [references/prompt-cards.md](references/prompt-cards.md)；8 大症状处方（另含刚修完/Shift Left 的 5b 卡片）+ 4 张工程扩展卡片 + 3 张流程护栏卡（13–15）均带“适合/别用”边界，不要把卡片全部塞进一次对话。
+
+poteto 与 AI 协作常用词表（工程 16 + 游戏设计 27 词）见 [references/poteto-vocabulary.md](references/poteto-vocabulary.md)。

@@ -53,6 +53,7 @@ Put the applicable checks and approval limits inside the copyable prompt. Before
 - `references/skill-routing.md` — Automatic intent routing to the installed `in-your-own-words` / `ketchup` / `sharpen` / `correct` / `no-prose` / `why` / `recall` / `swarm` skills, with false-positive boundaries
 - `references/instruction-ablation.md` — Template for auditing agent-facing text and running the instruction ablation
 - `references/ratchet-loop.md` — Fixed-budget Git ratchet template with evaluator audit and rollback safety
+- `references/poteto-vocabulary.md` — The 16 engineering + 27 game-design words @poteto uses with agents, each with a one-line "what to tell the AI" (source: @vineerpasam, 2026-12-27, secondary)
 - `agents/openai.yaml` — Codex UI metadata and implicit-invocation policy
 
 ## Installation & Usage
@@ -136,6 +137,7 @@ Feedback, prompt improvements, new real-world examples, and PRs are all welcome�
 - `references/skill-routing.md` — 按意图自动路由到已安装的 `in-your-own-words` / `ketchup` / `sharpen` / `correct` / `no-prose` / `why` / `recall` / `swarm`，含误用边界
 - `references/instruction-ablation.md` — 面向 Agent 的文字审计与指令消融盲评模板
 - `references/ratchet-loop.md` — 固定预算 Git 棘轮模板，含评分器审计与回滚安全
+- `references/poteto-vocabulary.md` — poteto 与 AI 协作常用词表（工程 16 + 游戏设计 27 词），每词附“对 AI 说它想干嘛”一句话（来源 @vineerpasam 2026-12-27，二手）
 - `agents/openai.yaml` — Codex UI 元数据与隐式启用策略
 
 ## 安装与使用
