@@ -102,7 +102,7 @@
 
 **追问**：反过来替你淘汰掉的那个辩护。
 
-**追问二（押注句）**：用户在重大取舍里说「你确定吗 / 有把握吗 / 敢不敢押 / 这推荐靠谱吗」时，把这句口语翻译成下面这句，放在推荐之后追问：
+**追问二（押注句）**：用户在重大取舍里说「你确定吗 / 有把握吗 / 敢不敢押 / 这推荐靠谱吗」时，把这句口语翻译成下面这句，放在推荐之后追问。输出必须逐字包含原句，不得改写、翻译或意译成中文押注检验：
 
 > do you have high conviction in your recommendations? would you be willing to risk your life for these decisions?
 
